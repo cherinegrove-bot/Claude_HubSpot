@@ -43,6 +43,9 @@ N=dict(ar=sum(r['L5523'] for r in rows),im=sum(r['L5525'] for r in rows),sa=sum(
        ar_excl=sum(1 for r in sets['ppcexcl'][0] if r['trend']=='At Risk'),im_excl=sum(1 for r in sets['ppcexcl'][0] if r['trend']=='Improving'))
 out=tpl
 for k,v in N.items(): out=out.replace('{{N.'+k+'}}',str(v))
+N['arim']=N['ar']+N['im']
+for k,v in N.items(): out=out.replace('{{N.'+k+'}}',str(v))
+for k,v in EX.get('created',{}).items(): out=out.replace('{{X.'+k+'}}',str(v))
 for k,(L,cols) in sets.items(): out=out.replace('{{C.'+k+'}}',str(len(L))).replace('{{T.'+k+'}}',table(L,cols))
 assert '{{' not in out, out[out.index('{{'):out.index('{{')+40]
 open(OUT,'w').write(out); print('written',N,{k:len(v[0]) for k,v in sets.items()})
