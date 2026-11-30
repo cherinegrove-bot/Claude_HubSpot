@@ -3,7 +3,7 @@
 This file and `CS_Ops_Master_Rules.xlsx` hold everything specific to CS Ops. The skill
 (`.claude/skills/hubspot-workflow-audit/SKILL.md`) is general and reads them with `--team cs-ops`.
 
-- **Last updated:** 2026-11-20
+- **Last updated:** 2026-11-30
 - **Edited by:** WLS (Cherine's team). Change this file only when a rule or decision changes.
 
 ## Basics
@@ -132,7 +132,7 @@ Report each once, as a known issue.
 
 - **F-03:** in 13 workflows the OM branch is checked before the SM branch, so tasks go to the OM when both exist. Cherine is deciding the fix.
 - **BOG-Q (fixed, no action needed):** the 52 BOG Oversight tasks created on 2026-10-07 are still in queue 9999918 "BOG - Run and Sustain": moved by Set task queue before it was deleted, no action needed (WLS, 2026-10-08). Reported once, as a known issue that's already fixed. Only tasks created on or before 2026-10-07 are covered; a BOG task moved after that is a new problem.
-- **F-08:** "Create Tasks | Respond to reviews at Storage Reach" didn't come back from the API. It's a User workflow, which may be why. Its tasks are in Ops Tasks but are not linked to any company. The audit reports this as one line, with the week's count, not one problem per task.
+- **F-08:** "Create Tasks | Respond to reviews at Storage Reach" didn't come back from the API. It's a User workflow, which may be why. Its tasks are in Ops Tasks but are not linked to any company. The audit reports this as one line, with the week's count, not one problem per task. **Expected, by design (Cherine, 2026-11-30):** it is a user-based workflow, not a company-based one, so its tasks are not linked to a company. Leave as is; it is not an error and does not go in the error log.
 - **6 workflows are switched off.** That's expected unless WLS says otherwise:
   - 1774165521 OM | RISK within the first 90 days
   - 1697631666 Create Tasks | Storage Reach
@@ -525,8 +525,9 @@ The scripts read this block. Keep it in step with the text above.
     },
     {
       "id": "F-08",
-      "text": "\"Create Tasks | Respond to reviews at Storage Reach\" didn't come back from the API. It's a User workflow, which may be why. Its tasks are in Ops Tasks but are not linked to any company.",
-      "no_company_tasks": true
+      "text": "\"Create Tasks | Respond to reviews at Storage Reach\" is a user-based workflow, not a company-based one, so its tasks are in Ops Tasks but not linked to any company. Expected, by design (Cherine, 2026-11-30); not an error.",
+      "no_company_tasks": true,
+      "status": "expected"
     },
     {
       "id": "OFF-5",
