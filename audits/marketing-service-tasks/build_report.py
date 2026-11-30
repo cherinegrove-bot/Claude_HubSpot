@@ -35,6 +35,7 @@ sets={
  'ppcopen':(by([r for r in ppc if r['id'] in PO]),BASE+[('Also in a review list',wf)]),
  'owner':(by([r for r in rev if (r['tier'] in('Enterprise','TIER 1') and r['mpm']!='Brock Hegr') or (r['tier']=='TIER 3' and not r['L5527'] and r['mpm'] not in(None,'','Not Assigned'))]),BASE+[('Sheet owner',exp_owner),('Workflow will assign',wf_owner)]),
  'ppcexcl':(by([r for r in rows if r['live']=='Yes' and not r['L5466'] and ((r['trend']=='At Risk' and r['tier'] in('Enterprise','TIER 1','TIER 2','Tier 2 - L2','TIER 3') and not r['L5523']) or (r['trend']=='Improving' and r['tier'] in('Enterprise','TIER 1','TIER 2') and not r['L5525'])) and not r['L5527']]),BASE+[('PPC Enrolled',lambda r:{'true':'Yes','false':'No'}.get(r['ppc_en'],r['ppc_en'] or 'blank'))]),
+ 'unknownmpm':(by([r for r in rev if r['mpm'] not in('Brock Hegr','Sarah Schlosberg','Mohammad Abudahab')]),BASE+[('Workflow',wf),('Rule says',lambda r:'Brock Hegr'),('Workflow will assign',lambda r:'Unassigned (queue)')]),
  'supp':(by(sup),BASE+[('Status',lambda r:r['live']),('In PPC list',lambda r:'Yes' if r['L5529'] else '—')]),
  'review':(by(rev),BASE+[('Workflow',wf),('Owner on task',wf_owner),('SpareFoot',lambda r:{'true':'Yes','false':'No'}.get(r['sf'],'blank')),('PPC task too',lambda r:'Yes' if r['L5529'] else '—')]),
 }

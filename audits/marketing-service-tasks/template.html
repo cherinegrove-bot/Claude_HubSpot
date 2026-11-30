@@ -39,12 +39,14 @@ header.top{display:grid;gap:14px}
 .tally div{background:var(--surface);padding:12px 14px;display:grid;gap:2px}
 .tally b{font-family:var(--f-display);font-size:1.7rem;font-variant-numeric:tabular-nums;line-height:1}
 .tally span{font-size:.8rem;color:var(--muted)}
+.rulestable td:first-child{width:32%}.rulestable td{font-size:.95rem}
 .tally.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tally.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:800px){.tally.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.tally.three,.tally.four{grid-template-columns:1fr}}
 .tally b small{font-family:var(--f-body);font-size:.85rem;font-weight:500;color:var(--muted)}
 .tally .pill{justify-self:start;margin-top:4px}
+.tally>div{align-content:start}
 .tally .c b{color:var(--crit)} .tally .h b{color:var(--high)} .tally .m b{color:var(--med)} .tally .o b{color:var(--ok)}
 .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .flow div{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px;display:grid;gap:4px;min-width:0}
@@ -92,6 +94,19 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
   </div>
 </header>
 
+<section class="rules">
+  <h2>The rules</h2>
+  <div class="tw"><table class="rulestable">
+    <thead><tr><th>Task</th><th>When</th><th>Owner</th></tr></thead>
+    <tbody>
+      <tr><td><b>Google Ads (PPC) check</b></td><td>Every month on the 5th</td><td>Mohammad Abudahab</td></tr>
+      <tr><td><b>Marketing Performance Review</b><br><span class="muted">At Risk, Improving and Standalone</span></td><td>Every 2 months on the 5th, starting Dec 2026</td><td>The company's Marketing Portfolio Manager. If none is set: Brock Hegr</td></tr>
+      <tr><td><b>Subtasks</b></td><td>Created with the main task</td><td>No owner, unless the subtask's owner is different from the main task's owner</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">When the 5th is a weekend, tasks run on the closest working day. Each company gets one review per cycle: after a review task is created, the company is held out for 45 days.</p>
+</section>
+
 <section>
   <h2>Expected volume for the December run</h2>
   <div class="tally three">
@@ -111,16 +126,17 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
     <div><b>{{X.c_ar}} <small>of {{N.ar}}</small></b><span>At Risk review tasks</span><span class="pill {{X.pill}}">{{X.status}}</span></div>
     <div><b>{{X.c_im}} <small>of {{N.im}}</small></b><span>Improving review tasks</span><span class="pill {{X.pill}}">{{X.status}}</span></div>
     <div><b>{{X.c_sa}} <small>of {{N.sa}}</small></b><span>Standalone review tasks</span><span class="pill {{X.pill}}">{{X.status}}</span></div>
-    <div><b>{{X.c_ppc}} <small>of {{N.ppc}}</small></b><span>Google Ads (PPC) review tasks</span><span class="pill {{X.pill}}">{{X.status}}</span></div>
+    <div><b>{{X.ppc_created}} <small>created 5 Nov</small></b><span>Google Ads (PPC) review tasks, November run</span><span class="pill p-ok">{{X.ppc_done}} completed</span><span class="pill p-med">{{X.ppc_open}} open, due Thu 3 Dec</span></div>
   </div>
   <p class="muted">{{X.note}}</p>
+  <details><summary>Open PPC tasks from the 5 Nov run <span class="n">{{X.ppc_open}}</span></summary><div class="inner">{{X.ppc_open_table}}</div></details>
 </section>
 
 <div class="top" style="display:grid;gap:14px">
-  <div class="verdict green"><strong>READY</strong><span>The workflows, lists, ticket links, timing, stamping and Next Performance Review due are all set up correctly for the December run. The suppression list is empty and its workflow now holds every company for 45 days. The December run is the start date for the whole process. One decision is still open: 10 companies will get the owner from their Marketing Portfolio Mgr field, which differs from the sheet.</span></div>
+  <div class="verdict green"><strong>READY, OWNER FIX NEEDED</strong><span>The workflows, lists, ticket links, timing, stamping and Next Performance Review due are all set up correctly for the December run. The suppression list is empty and its workflow now holds every company for 45 days. The December run is the start date for the whole process. Two owner items are open. 15 Tier 3 tasks would go unassigned instead of to Brock. 10 companies get their owner from Marketing Portfolio Mgr, which differs from the sheet.</span></div>
   <div class="tally">
     <div class="c"><b>0</b><span>Critical</span></div>
-    <div class="h"><b>1</b><span>Decision pending</span></div>
+    <div class="h"><b>2</b><span>High / decision pending</span></div>
     <div class="m"><b>0</b><span>Medium / Low</span></div>
     <div class="o"><b>26</b><span>Resolved or closed since Run 1</span></div>
   </div>
@@ -162,7 +178,16 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
     </dl>
   </article>
 
-    </section>
+    <article class="finding high">
+    <div class="fhead"><span class="fid">H2</span><h3>{{C.unknownmpm}} review tasks would go unassigned instead of to Brock</h3><span class="pill p-high">High</span></div>
+    <dl>
+      <dt>Rule</dt><dd>When the Marketing Portfolio Manager is unknown, the task goes to Brock.</dd>
+      <dt>What</dt><dd>In all three review workflows, "Marketing Portfolio Mgr = Not Assigned" and any other value (blank) create the task with no owner, in queue 13519272. The sheet says the same for Tier 3 ("None, pooled / unassigned queue").</dd>
+      <dt>Affected</dt><dd>{{C.unknownmpm}} companies in the At Risk list, all Tier 3 with Marketing Portfolio Mgr = Not Assigned. See appendix B.</dd>
+      <dt>Fix</dt><dd>Set the owner to Brock on the two "Not Assigned / no match" task actions in each review workflow (SpareFoot Yes and No branches), 6 actions in total. Also update the sheet's Tier 3 row. If Tier 3 should stay pooled, say so and this rule changes instead.</dd>
+    </dl>
+  </article>
+  </section>
 
 <section>
   <h2>Resolved or closed since Run 1</h2>
@@ -208,7 +233,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
       <tr><td>Standalone: every cycle, PPC Enrolled</td><td>List 5527: live, PPC Enrolled, Standalone Services includes Marketing</td><td>Standalone</td><td><span class="pill p-ok">Aligned</span></td></tr>
       <tr><td>PPC: At Risk any tier; Improving Ent / T1 / T2.1</td><td>List 5529: same, plus PPC Enrolled and PPC Active</td><td>PPC</td><td><span class="pill p-ok">Aligned</span></td></tr>
       <tr><td>One review workflow per company</td><td>Shared list 5466; lists don't overlap</td><td>Reviews</td><td><span class="pill p-ok">Aligned</span></td></tr>
-      <tr><td>Owner by tier</td><td>Owner from Marketing Portfolio Mgr</td><td>Reviews</td><td><span class="pill p-high">{{C.owner}} pending</span></td></tr>
+      <tr><td>Owner = Marketing Portfolio Manager; unknown → Brock</td><td>Owner from Marketing Portfolio Mgr; unknown → unassigned</td><td>Reviews</td><td><span class="pill p-high">{{C.unknownmpm}} unassigned, {{C.owner}} pending</span></td></tr>
       <tr><td>Subtasks with the MPM (works with Berat)</td><td>Subtasks unassigned</td><td>Reviews</td><td><span class="pill p-ok">Aligned</span></td></tr>
       <tr><td>Linked to company and Marketing ticket</td><td>Company + ticket with "Marketing" label (94 of 94 have one)</td><td>All</td><td><span class="pill p-ok">Aligned</span></td></tr>
       <tr><td>Task Category</td><td>Set on both main tasks (confirmed)</td><td>All</td><td><span class="pill p-ok">Aligned</span></td></tr>
@@ -236,6 +261,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 <section>
   <h2>Before the December run</h2>
   <ol class="steps">
+    <li>Set Brock as owner on the 6 "Not Assigned / no match" task actions, or confirm Tier 3 stays pooled (H2).</li>
     <li>Decide the owner for the 10 companies in appendix A (H1). Until then they follow Marketing Portfolio Mgr.</li>
     <li>Refresh Trend to Goal before 4 Dec. The lists update automatically.</li>
     <li>On the run day (Fri 4 or Mon 7 Dec): switch the four workflows on, then enroll 5523 → At Risk, 5525 → Improving, 5527 → Standalone and 5529 → PPC. Export the four lists at that moment for the follow-up audit.</li>
@@ -246,8 +272,9 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 <section>
   <h2>Appendix</h2>
   <details><summary>A. Review owner differs from the sheet <span class="n">{{C.owner}}</span></summary><div class="inner">{{T.owner}}</div></details>
-  <details><summary>B. In suppression list 5466 (empty for the fresh start) <span class="n">{{C.supp}}</span></summary><div class="inner">{{T.supp}}</div></details>
-  <details><summary>C. Expected review tasks for the December run (snapshot) <span class="n">{{C.review}}</span></summary><div class="inner">{{T.review}}</div></details>
+  <details><summary>B. Review companies with no Marketing Portfolio Manager <span class="n">{{C.unknownmpm}}</span></summary><div class="inner">{{T.unknownmpm}}</div></details>
+  <details><summary>C. In suppression list 5466 (empty for the fresh start) <span class="n">{{C.supp}}</span></summary><div class="inner">{{T.supp}}</div></details>
+  <details><summary>D. Expected review tasks for the December run (snapshot) <span class="n">{{C.review}}</span></summary><div class="inner">{{T.review}}</div></details>
 </section>
 
 <section>
