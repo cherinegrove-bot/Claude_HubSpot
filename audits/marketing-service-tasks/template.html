@@ -40,7 +40,9 @@ header.top{display:grid;gap:14px}
 .tally b{font-family:var(--f-display);font-size:1.7rem;font-variant-numeric:tabular-nums;line-height:1}
 .tally span{font-size:.8rem;color:var(--muted)}
 .tally.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media (max-width:560px){.tally.three{grid-template-columns:1fr}}
+.tally.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:800px){.tally.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.tally.three,.tally.four{grid-template-columns:1fr}}
 .tally b small{font-family:var(--f-body);font-size:.85rem;font-weight:500;color:var(--muted)}
 .tally .pill{justify-self:start;margin-top:4px}
 .tally .c b{color:var(--crit)} .tally .h b{color:var(--high)} .tally .m b{color:var(--med)} .tally .o b{color:var(--ok)}
@@ -105,8 +107,9 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 
 <section>
   <h2>Tasks created</h2>
-  <div class="tally three">
-    <div><b>{{X.c_arim}} <small>of {{N.arim}}</small></b><span>At Risk / Improving review tasks</span><span class="pill {{X.pill}}">{{X.status}}</span></div>
+  <div class="tally four">
+    <div><b>{{X.c_ar}} <small>of {{N.ar}}</small></b><span>At Risk review tasks</span><span class="pill {{X.pill}}">{{X.status}}</span></div>
+    <div><b>{{X.c_im}} <small>of {{N.im}}</small></b><span>Improving review tasks</span><span class="pill {{X.pill}}">{{X.status}}</span></div>
     <div><b>{{X.c_sa}} <small>of {{N.sa}}</small></b><span>Standalone review tasks</span><span class="pill {{X.pill}}">{{X.status}}</span></div>
     <div><b>{{X.c_ppc}} <small>of {{N.ppc}}</small></b><span>Google Ads (PPC) review tasks</span><span class="pill {{X.pill}}">{{X.status}}</span></div>
   </div>
