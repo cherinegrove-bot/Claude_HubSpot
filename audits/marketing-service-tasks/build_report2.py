@@ -138,6 +138,7 @@ body = f'''<div class="wrap">
 <section>
   <h2>The rules</h2>
   {table(['Task', 'When', 'Owner'], [
+    ['<b>Who qualifies (all tasks)</b>', 'Checked on the run day', 'The facility must be live (Status = Yes), PPC Enrolled = Yes, and either tiered (Enterprise, Tier 1, Tier 2.1, Tier 2.2 or Tier 3) or Standalone (Standalone Services includes Marketing). Google Ads also needs PPC Active = Yes.'],
     ['<b>Google Ads (PPC) check</b>', 'Every month on the 5th (closest working day)', 'Mohammad Abudahab'],
     ['<b>Marketing Performance Review</b><br><span class="muted">At Risk, Improving, Standalone</span>', 'Every 2 months on the 5th (closest working day), starting Dec 2026', "The company's Marketing Portfolio Manager. If none is set: Brock Hegr"],
     ['<b>Subtasks</b>', 'Created with the main task', "No owner, unless the subtask's owner is different from the main task's owner"],
