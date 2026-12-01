@@ -40,10 +40,25 @@ header.top{display:grid;gap:14px}
 .tally b{font-family:var(--f-display);font-size:1.7rem;font-variant-numeric:tabular-nums;line-height:1}
 .tally span{font-size:.8rem;color:var(--muted)}
 .rulestable td:first-child{width:32%}.rulestable td{font-size:.95rem}
+.tmeta{font-size:.78rem;color:var(--muted);line-height:1.45}
+.dry td:not(:first-child),.dry th:not(:first-child){text-align:right}
+.dry tr.tot td{border-top:2px solid var(--line)}
+.disc{margin:0;padding-left:20px;display:grid;gap:6px}
+.subhead{font-size:1.15rem;margin-top:8px}
+.runcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.runcards{grid-template-columns:1fr}}
+.runcard{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:10px;align-content:start;min-width:0}
+.rchead{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.runcard dl{display:grid;grid-template-columns:80px 1fr;gap:5px 12px;margin:0;font-size:.9rem}
+.runcard dt{grid-column:1;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:2px}
+.runcard dd{grid-column:2;margin:0;min-width:0}
+.changelog li{margin-bottom:4px}
 .tally.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tally.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:800px){.tally.five{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tally.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:800px){.tally.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.tally.three,.tally.four{grid-template-columns:1fr}}
+@media (max-width:560px){.tally.three,.tally.four,.tally.five{grid-template-columns:1fr}}
 .tally b small{font-family:var(--f-body);font-size:.85rem;font-weight:500;color:var(--muted)}
 .tally .pill{justify-self:start;margin-top:4px}
 .tally>div{align-content:start}
@@ -88,9 +103,9 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
   <p class="eyebrow">White Label Storage · HubSpot portal 45059701 · Marketing Services</p>
   <h1>Marketing Service Task Audit</h1>
   <div class="meta">
-    <span>Run 8 · Full pre-launch re-check (next run only)</span>
-    <span>Audited Mon 30 Nov 2026</span>
-    <span>Planned task creation: Fri 4 Dec or Mon 7 Dec 2026, a fresh start</span>
+    <span>Run 9 · Full re-check after the Trend to Goal refresh</span>
+    <span>Audited Tue 1 Dec 2026</span>
+    <span>Next run: 5 Dec 2026, a fresh start</span>
   </div>
 </header>
 
@@ -101,6 +116,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
     <tbody>
       <tr><td><b>Google Ads (PPC) check</b></td><td>Every month on the 5th</td><td>Mohammad Abudahab</td></tr>
       <tr><td><b>Marketing Performance Review</b><br><span class="muted">At Risk, Improving and Standalone</span></td><td>Every 2 months on the 5th, starting Dec 2026</td><td>The company's Marketing Portfolio Manager. If none is set: Brock Hegr</td></tr>
+      <tr><td><b>Links (all tasks)</b></td><td>Set when the task is created</td><td>The company, plus that company's Marketing Services ticket (the one labelled "Marketing"). No other tickets.</td></tr>
       <tr><td><b>Subtasks</b></td><td>Created with the main task</td><td>No owner, unless the subtask's owner is different from the main task's owner</td></tr>
     </tbody>
   </table></div>
@@ -108,39 +124,41 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 </section>
 
 <section>
-  <h2>Expected volume for the December run</h2>
-  <div class="tally three">
+  <h2>Current Volume by Trend to Goal</h2>
+  <div class="tally five">
     <div><b>{{N.ar}}</b><span>At Risk (list 5523)</span></div>
     <div><b>{{N.im}}</b><span>Improving (list 5525)</span></div>
     <div><b>{{N.sa}}</b><span>Standalone (list 5527)</span></div>
     <div><b>{{N.rev}}</b><span>Review tasks in total</span></div>
-    <div><b>{{N.ppc}}</b><span>PPC tasks (list 5529)</span></div>
-    <div><b>{{N.sup}}</b><span>In suppression (list empty, fresh start)</span></div>
+    <div><b>{{N.ppc}}</b><span>Google Ads (list 5529)</span></div>
   </div>
-  <p class="muted">None of the three review lists overlap. All {{N.ppc_rev}} PPC companies also get a review task. With suppression emptied, 41 of the 42 companies that were held are back in the review lists. The 42nd, Mountainside Storage, is now Offboarding and no longer qualifies.</p>
+  <p class="muted">None of the three review lists overlap. All {{N.ppc_rev}} Google Ads companies also get a review task.</p>
 </section>
 
 <section>
-  <h2>Tasks created</h2>
+  <h2>Last run</h2>
+
   <div class="tally four">
-    <div><b>{{X.c_ar}} <small>of {{N.ar}}</small></b><span>At Risk review tasks</span><span class="pill {{X.pill}}">{{X.status}}</span></div>
-    <div><b>{{X.c_im}} <small>of {{N.im}}</small></b><span>Improving review tasks</span><span class="pill {{X.pill}}">{{X.status}}</span></div>
-    <div><b>{{X.c_sa}} <small>of {{N.sa}}</small></b><span>Standalone review tasks</span><span class="pill {{X.pill}}">{{X.status}}</span></div>
-    <div><b>{{X.ppc_created}} <small>created 5 Nov</small></b><span>Google Ads (PPC) review tasks, November run</span><span class="pill p-ok">{{X.ppc_done}} completed</span><span class="pill p-med">{{X.ppc_open}} open, due Thu 3 Dec</span></div>
+    <div><b>{{X.c_ar}} <small>of {{N.ar}} expected</small></b><span>At Risk review tasks</span><span class="tmeta">Last run: 5 Nov 2026. Next: 5 Dec 2026</span><span class="pill p-off">Not run yet</span></div>
+    <div><b>{{X.c_im}} <small>of {{N.im}} expected</small></b><span>Improving review tasks</span><span class="tmeta">Last run: 5 Nov 2026. Next: 5 Dec 2026</span><span class="pill p-off">Not run yet</span></div>
+    <div><b>{{X.c_sa}} <small>of {{N.sa}} expected</small></b><span>Standalone review tasks</span><span class="tmeta">Last run: 5 Nov 2026. Next: 5 Dec 2026</span><span class="pill p-off">Not run yet</span></div>
+    <div><b>{{X.ppc_created}} <small>of {{N.ppc}} expected</small></b><span>Google Ads tasks</span><span class="tmeta">Last run: 5 Nov 2026. Next: 5 Dec 2026</span><span class="pill p-ok">{{X.ppc_done}} completed</span><span class="pill p-med">{{X.ppc_open}} open, due Thu 3 Dec</span><span class="pill p-med">{{X.ppc_diff}} vs list</span></div>
   </div>
-  <p class="muted">{{X.note}}</p>
-  <details><summary>Open PPC tasks from the 5 Nov run <span class="n">{{X.ppc_open}}</span></summary><div class="inner">{{X.ppc_open_table}}</div></details>
+{{X.dryrun}}
+  <h3 class="subhead">Reasons for differences</h3>
+  <ul class="disc">{{X.disc}}</ul>
+  <details><summary>Open Google Ads tasks from the 5 Nov run <span class="n">{{X.ppc_open}}</span></summary><div class="inner">{{X.ppc_open_table}}</div></details>
 </section>
 
 <div class="top" style="display:grid;gap:14px">
-  <div class="verdict green"><strong>READY, OWNER FIX NEEDED</strong><span>The workflows, lists, ticket links, timing, stamping and Next Performance Review due are all set up correctly for the December run. The suppression list is empty and its workflow now holds every company for 45 days. The December run is the start date for the whole process. Two owner items are open. 15 Tier 3 tasks would go unassigned instead of to Brock. 10 companies get their owner from Marketing Portfolio Mgr, which differs from the sheet.</span></div>
+  <div class="verdict green"><strong>READY, OWNER FIX NEEDED</strong><span>The workflows, lists, ticket links, timing, stamping and Next Performance Review due are all set up correctly for the December run. The suppression list is empty and its workflow now holds every company for 45 days. The December run is the start date for the whole process. Two owner items are open. {{C.unknownmpm}} Tier 3 tasks would go unassigned instead of to Brock. {{C.owner}} companies get their owner from Marketing Portfolio Mgr, which differs from the sheet.</span></div>
   <div class="tally">
     <div class="c"><b>0</b><span>Critical</span></div>
     <div class="h"><b>2</b><span>High / decision pending</span></div>
     <div class="m"><b>0</b><span>Medium / Low</span></div>
     <div class="o"><b>26</b><span>Resolved or closed since Run 1</span></div>
   </div>
-  <p class="muted">Read-only audit. Nothing was changed in HubSpot or in the Google Sheet. List counts are a snapshot taken on 30 Nov. Trend to Goal is refreshed before 4 Dec, so some companies will move between lists. Companies are enrolled from whatever the lists hold on the run day.</p>
+  <p class="muted">Read-only audit. Nothing was changed in HubSpot or in the Google Sheet. List counts are a snapshot taken on 1 Dec, after the Trend to Goal refresh. Companies are enrolled from whatever the lists hold on the run day.</p>
 </div>
 
 <section>
@@ -150,8 +168,6 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
     <div><span class="id">1892196753 · list 5525</span><b>Improving</b><span>Manual, every 2 months</span><span class="pill p-off">Off</span></div>
     <div><span class="id">1892197644 · list 5527</span><b>Standalone Marketing</b><span>Manual, every 2 months</span><span class="pill p-off">Off</span></div>
     <div><span class="id">1892197744 · list 5529</span><b>Google Ads (PPC)</b><span>Manual, monthly</span><span class="pill p-off">Off</span></div>
-    <div><span class="id">1934717342 · list 5466</span><b>Suppression</b><span>Joins 5466 → 45 days → removed</span><span class="pill p-on">On</span></div>
-    <div><span class="id">1855066380</span><b>Last Performance Review stamp</b><span>On task completed</span><span class="pill p-on">On</span></div>
   </div>
   <p>This run was a full pass, limited to what affects the next run. Tasks from earlier cycles are out of scope. It covered:</p>
   <ul>
@@ -173,8 +189,8 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
     <div class="fhead"><span class="fid">H1</span><h3>{{C.owner}} review tasks will go to a different owner than the sheet says</h3><span class="pill p-high">Decision pending</span></div>
     <dl>
       <dt>What</dt><dd>The workflows assign the task from the company's Marketing Portfolio Mgr field. The sheet says Brock owns all Enterprise and Tier 1, and Tier 3 goes to the pooled queue.</dd>
-      <dt>Affected</dt><dd><ul><li>9 Tier 1 companies have Sarah as MPM. Blue Ridge Storage Solutions joined this group now that it is out of suppression.</li><li>A1 Self Storage (Tier 3) has Sarah as MPM instead of the pool.</li></ul></dd>
-      <dt>Status</dt><dd>For now the tasks follow Marketing Portfolio Mgr, so these 10 go to Sarah. This stays flagged until a decision is made. If the sheet wins, update the field on these 10 companies before the run. See appendix A.</dd>
+      <dt>Affected</dt><dd><ul><li>8 Tier 1 companies have Sarah as MPM (sheet: Brock).</li><li>3 Tier 3 companies have Sarah as MPM (sheet: pooled): A1 Self Storage, Bypass Self Storage and Goshen Area Storage.</li><li>1 Tier 2.2 company has Brock as MPM (sheet: Sarah): Canton Self Storage Thompson.</li></ul></dd>
+      <dt>Status</dt><dd>For now the tasks follow Marketing Portfolio Mgr. This stays flagged until a decision is made. If the sheet wins, update the field on these {{C.owner}} companies before the run. See appendix A.</dd>
     </dl>
   </article>
 
@@ -189,37 +205,6 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
   </article>
   </section>
 
-<section>
-  <h2>Resolved or closed since Run 1</h2>
-  <ul>
-    <li><b>Old suppression enrollments</b> (Run 8, L1): confirmed by you. Every company previously enrolled has completed the workflow, and 0 are enrolled now. Every company starts a fresh 45 days on the run day.</li>
-    <li><b>Suppression reset</b> (Run 8): the 25-day path is removed and list 5466 is empty. Every company now waits 45 days, and the December run is the start of the whole process.</li>
-    <li><b>PPC due date over New Year and PPC subtask check</b> (Run 6, L1): closed by you.</li>
-    <li><b>Sheet wording</b> (Run 6, L2): closed by you.</li>
-    <li><b>Branches with no current impact</b> (Run 6, L3): closed by you.</li>
-    <li><b>Leftovers that don't affect the run</b> (Run 6, L4): closed by you.</li>
-    <li><b>Ticket links</b> (Run 5): both companies flagged in Run 5 already had their ticket labelled "Marketing". Run 5 was wrong. Each company has about 11,000 linked tickets, and the API returned only part of that list. This run checks from the ticket side instead. All 94 list companies have exactly one Marketing-labelled Marketing Services ticket, and none is in a closed stage.</li>
-    <li><b>Next Performance Review due</b> (Run 5): now Last Performance Review + 2 months, matching the review cycle.</li>
-    <li><b>Task Category</b> (Run 2): confirmed on the main PPC task (PPC / Paid Search) and the main review task (Monthly Analytics Report).</li>
-    <li><b>List timing</b> (Run 5): accepted. Companies are enrolled from the lists as they stand on the run day.</li>
-    <li><b>PPC description and queue</b> (Run 2): accepted as they are.</li>
-    <li><b>PPC Enrolled = Yes</b> (Run 2): now written into the Task Matrix trigger for every review lane.</li>
-    <li><b>Next review date</b> (Run 2): the new calculated property "Next Performance Review due" fills in automatically from Last Performance Review.</li>
-    <li><b>Suppression delays</b> (Run 2): replaced by the Run 8 reset. 45 days for every company.</li>
-    <li><b>Last Performance Review stamp</b> (Run 3): fires when the task status changes to Completed, filtered by title.</li>
-    <li><b>Due date</b> (Run 2): 40 business days, so 29 Jan (from 4 Dec) or 1 Feb (from 7 Dec). Both are before 5 Feb.</li>
-    <li><b>Saturday 5 Dec</b> (Run 2): the run goes on the closest working day, Fri 4 Dec or Mon 7 Dec.</li>
-    <li><b>PPC fixed-date delay</b> (Run 2): removed.</li>
-    <li><b>Subtask ownership</b> (Run 2): all subtasks stay unassigned and sit with the MPM, as intended.</li>
-    <li><b>PPC and reviews blocking each other</b> (Run 1): PPC no longer uses list 5466.</li>
-    <li><b>Enrollment rules</b> (Run 1): trigger lists 5523, 5525 and 5527 apply trend, tier and PPC Enrolled.</li>
-    <li><b>Improving in the wrong tiers</b> (Run 1): list 5525 is limited to Enterprise, Tier 1 and Tier 2.1.</li>
-    <li><b>Closed Marketing tickets</b> (Run 1): no list member's ticket is in the closed stage.</li>
-    <li><b>Blank MPM</b> (Run 1): every Tier 1–2.2 review company has an MPM.</li>
-    <li><b>Sentiment tasks</b> (Run 1): removed from the Task Matrix.</li>
-    <li><b>Companies already suppressed</b> (Run 1): removed from the list for the fresh start.</li>
-  </ul>
-</section>
 
 <section>
   <h2>Sheet vs workflows</h2>
@@ -262,7 +247,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
   <h2>Before the December run</h2>
   <ol class="steps">
     <li>Set Brock as owner on the 6 "Not Assigned / no match" task actions, or confirm Tier 3 stays pooled (H2).</li>
-    <li>Decide the owner for the 10 companies in appendix A (H1). Until then they follow Marketing Portfolio Mgr.</li>
+    <li>Decide the owner for the {{C.owner}} companies in appendix A (H1). Until then they follow Marketing Portfolio Mgr.</li>
     <li>Refresh Trend to Goal before 4 Dec. The lists update automatically.</li>
     <li>On the run day (Fri 4 or Mon 7 Dec): switch the four workflows on, then enroll 5523 → At Risk, 5525 → Improving, 5527 → Standalone and 5529 → PPC. Export the four lists at that moment for the follow-up audit.</li>
   </ol>
@@ -273,25 +258,22 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
   <h2>Appendix</h2>
   <details><summary>A. Review owner differs from the sheet <span class="n">{{C.owner}}</span></summary><div class="inner">{{T.owner}}</div></details>
   <details><summary>B. Review companies with no Marketing Portfolio Manager <span class="n">{{C.unknownmpm}}</span></summary><div class="inner">{{T.unknownmpm}}</div></details>
-  <details><summary>C. In suppression list 5466 (empty for the fresh start) <span class="n">{{C.supp}}</span></summary><div class="inner">{{T.supp}}</div></details>
-  <details><summary>D. Expected review tasks for the December run (snapshot) <span class="n">{{C.review}}</span></summary><div class="inner">{{T.review}}</div></details>
+  <details><summary>C. Expected review tasks for the December run (snapshot) <span class="n">{{C.review}}</span></summary><div class="inner">{{T.review}}</div></details>
 </section>
 
 <section>
-  <h2>Run history</h2>
-  <div class="tw"><table>
-    <thead><tr><th>Run</th><th>Date</th><th>Type</th><th>Result</th></tr></thead>
-    <tbody>
-      <tr><td>8</td><td>30 Nov 2026</td><td>Full re-check after the suppression reset (25-day path removed, list 5466 emptied)</td><td><span class="pill p-ok">Ready</span> 0 critical, 1 decision pending (10 owners); 26 resolved or closed (L1 closed: 0 companies enrolled in suppression)</td></tr>
-      <tr><td>7</td><td>30 Nov 2026</td><td>Full re-check. No changes in HubSpot. One sheet fix (PPC frequency).</td><td><span class="pill p-ok">Ready</span> 0 critical, 1 decision pending (owners); 24 resolved or closed</td></tr>
-      <tr><td>6</td><td>26 Nov 2026</td><td>Full re-check. Ticket links now checked from the ticket side, which corrects a false finding in Run 5.</td><td><span class="pill p-ok">Ready</span> 0 critical, 1 decision pending; 24 resolved or closed (L1–L4 closed by you)</td></tr>
-      <tr><td>5</td><td>26 Nov 2026</td><td>Full re-check: every sheet tab, every workflow action, all lists and data</td><td><span class="pill p-high">Nearly ready</span> 0 critical, 1 high, 8 medium/low; 15 resolved</td></tr>
-      <tr><td>4</td><td>26 Nov 2026</td><td>Re-check (stamp trigger fixed, due date 40 days, closest working day). This was a spot check and missed fixes already made to the sheet.</td><td><span class="pill p-high">Nearly ready</span> 0 critical, 3 high, 8 medium/low</td></tr>
-      <tr><td>3</td><td>25 Nov 2026</td><td>Re-check (PPC delay removed, subtask ownership confirmed)</td><td><span class="pill p-high">Nearly ready</span> 0 critical, 5 high, 8 medium/low</td></tr>
-      <tr><td>2</td><td>25 Nov 2026</td><td>Re-check (new sheet, trigger lists, PPC no longer suppressed)</td><td><span class="pill p-crit">Not ready</span> 2 critical, 5 high, 8 medium/low</td></tr>
-      <tr><td>1</td><td>24 Nov 2026</td><td>Pre-launch</td><td><span class="pill p-crit">Not ready</span> 4 critical, 6 high, 6 medium/low</td></tr>
-    </tbody>
-  </table></div>
+  <h2>Changelog</h2>
+  <ul class="changelog">
+    <li><b>1 Dec · Run 9:</b> re-check after the Trend to Goal refresh. 87 companies changed trend. Review lists: At Risk 84, Improving 17, Standalone 7. Google Ads: 93. No workflow or list filter changes. All list members match their rules.</li>
+    <li><b>30 Nov · Run 8:</b> suppression reset (25-day path removed, list emptied, 0 enrolled). The December run is the start date. Added the rules, the tasks-created and last-run sections, and H2 (an unknown owner should go to Brock).</li>
+    <li><b>30 Nov · Run 7:</b> no HubSpot changes. Sheet PPC frequency fixed.</li>
+    <li><b>26 Nov · Run 6:</b> ticket links now checked from the ticket side (corrects Run 5). Next Performance Review due set to +2 months. Task Category confirmed on both main tasks. L1–L4 closed by you.</li>
+    <li><b>26 Nov · Run 5:</b> full re-check. PPC Enrolled added to the sheet. Next Performance Review due property added.</li>
+    <li><b>26 Nov · Run 4:</b> stamp trigger fixed (fires on completion). Review due date 40 business days. Runs on the closest working day.</li>
+    <li><b>25 Nov · Run 3:</b> PPC fixed-date delay removed. Subtasks confirmed to stay unassigned with the MPM.</li>
+    <li><b>25 Nov · Run 2:</b> new sheet. Trigger lists 5523, 5525, 5527 and 5529. PPC no longer shares the suppression list.</li>
+    <li><b>24 Nov · Run 1:</b> first pre-launch audit. 4 critical, 6 high.</li>
+  </ul>
 </section>
 
 <footer>Sources: HubSpot workflow definitions (automation v4), lists 5523 / 5525 / 5527 / 5529 / 5466, ticket property definitions, CRM companies, tickets and tasks; Google Sheet "Marketing HubSpot Task Management" (1ZjoNUwc…), all four tabs. "Owner on task" is what the workflow will assign from Marketing Portfolio Mgr.</footer>
