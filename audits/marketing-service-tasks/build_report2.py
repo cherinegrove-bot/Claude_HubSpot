@@ -43,7 +43,7 @@ open_main = M['open_main']
 def wfcard(name, big, unit, pill, pcls, rows):
     dl = ''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in rows)
     return f'<article class="wf"><header><h3>{name}</h3><span class="pill {pcls}">{pill}</span></header><div class="wfnum"><b>{big}</b> <span>{unit}</span></div><dl>{dl}</dl></article>'
-rev_creates = '"Marketing Performance Review" with 5 subtasks (4 if SpareFoot = No), linked to the company and its Marketing ticket. Due in 40 business days. Then adds the company to suppression list 5466.'
+rev_creates = '"Marketing Performance Review" with 5 subtasks (4 if SpareFoot = No), linked to the company and its Marketing ticket. Due in 40 business days.'
 sub_line = 'Subtasks: no owner (same person as the main task).'
 nxt = M['next_run']
 sf = lambda L: f"{sum(1 for r in L if r['sf']=='true')} with SpareFoot, {sum(1 for r in L if r['sf']!='true')} without"
@@ -68,25 +68,11 @@ cards = [
    ('Status', 'List checked: every member meets the rule. No overlap with At Risk or Improving.')]),
  wfcard('Google Ads (PPC)', len(GA), 'tasks next run', 'Ready to run', 'p-ok', [
    ('Trigger', 'Manual enrollment of list 5529: live, PPC Enrolled and PPC Active = Yes, At Risk (any tier) or Improving (Enterprise / Tier 1 / Tier 2.1).'),
-   ('Creates', '"Marketing Performance Review Checklist - Google Ads (PPC) Check" with its checklist subtasks, linked to the company and its Marketing ticket. Due in 20 business days. No suppression.'),
+   ('Creates', '"Marketing Performance Review Checklist - Google Ads (PPC) Check" with its checklist subtasks, linked to the company and its Marketing ticket. Due in 20 business days.'),
    ('Owner', f'Mohammad Abudahab: {len(GA)}. {sub_line}'),
    ('When', f'Monthly. Last run 5 Nov 2026. Next run {nxt}. Workflow 1892197744 is switched off until then.'),
    ('How many', f'{len(GA)} companies. All {len(GA)} also get a review task.'),
    ('Status', f'Last run created {PC["total"]}: {ppc_done} completed, {len(ppc_open)} still open (due Thu 3 Dec).')]),
- wfcard('Suppression', M['supp_size'], 'companies held now', 'On', 'p-ok', [
-   ('Trigger', 'A company joins list 5466. Each review workflow adds the company right after creating its task.'),
-   ('Creates', 'No tasks. Holds the company out of all three review workflows for 45 days, then removes it from 5466.'),
-   ('Owner', 'Automatic (workflow 1934717342).'),
-   ('When', 'Always on. A 4 Dec run releases on 18 Jan 2027, before the 5 Feb run.'),
-   ('How many', f'{M["supp_size"]} in the list, 0 enrolled (reset 30 Nov, confirmed by you).'),
-   ('Status', 'Working. The 25-day path is removed.')]),
- wfcard('Last Performance Review stamp', M['stamp_count'], 'tickets stamped', 'On', 'p-ok', [
-   ('Trigger', 'A task changes to Completed and its title is "Marketing Performance Review" (or one of the two older titles).'),
-   ('Creates', 'Sets Last Performance Review on the task\'s ticket. Next Performance Review due = Last Performance Review + 2 months (calculated property).'),
-   ('Owner', 'Automatic (workflow 1855066380).'),
-   ('When', 'On every completion.'),
-   ('How many', f'{M["stamp_tasks"]} review tasks completed since the 26 Nov fix. All {M["stamp_count"]} of their tickets are stamped (some tasks link to two tickets). Latest {M["stamp_last"]}, next due {M["stamp_next"]}.'),
-   ('Status', 'Working.')]),
 ]
 
 # ---------- dry run assignee table ----------
@@ -135,7 +121,7 @@ body = f'''<div class="wrap">
   <p class="eyebrow">White Label Storage · HubSpot portal {P} · Marketing Services</p>
   <h1>Marketing Service Task Audit</h1>
   <div class="meta"><span>Next run: <b>{nxt}</b></span><span>Data as of {M["asof"]} (after the Trend to Goal refresh)</span><span>Read-only: nothing was changed in HubSpot or the sheet</span></div>
-  <div class="verdict amber"><strong>ON HOLD: OWNER DECISION OPEN</strong><span>The four lists, workflows, ticket links, suppression and stamping are set up correctly for the {nxt} run. It can't be called ready until the owner decision below is made.</span></div>
+  <div class="verdict amber"><strong>ON HOLD: OWNER DECISION OPEN</strong><span>The four lists, workflows and ticket links are set up correctly for the {nxt} run. It can't be called ready until the owner decision below is made.</span></div>
 </header>
 
 <section>
@@ -144,8 +130,8 @@ body = f'''<div class="wrap">
     <li><b>Owner decision (open).</b> {len(mismatch)} companies get a different owner from Marketing Portfolio Mgr than the sheet gives: Sarah vs Brock, or Sarah vs the Tier 3 pool. Choose workflow or sheet, then fix the field on those companies (appendix A). Separately, {len(unknown)} Tier 3 At Risk companies have Marketing Portfolio Mgr = Not Assigned. Their tasks would go to the queue unassigned, but the rule says Brock. Set Brock as owner on the "Not Assigned / no match" task actions, 2 per review workflow, or update the rule (appendix B). <span class="pill p-high">Not done yet</span></li>
     <li><b>Open review tasks from 5 Oct.</b> {len(dup)} of the {len(REV)} companies in the next run still have an open review task, due Mon 7 Dec. The run will give them a second one. Close or complete the old ones before the run, or accept two (appendix C).</li>
     <li><b>Trend to Goal refresh.</b> Done 1 Dec: 87 companies changed trend, and every count in this report is from after the refresh. <span class="pill p-ok">Done</span></li>
-    <li><b>Re-run schedule.</b> Final re-check on the morning of {nxt}, before enrollment. Follow-up audit the same day, after enrollment: tasks created vs this dry run, owners, subtasks, links and suppression.</li>
-    <li><b>Run steps on {nxt}.</b> (1) Export lists 5523, 5525, 5527 and 5529. (2) Switch the four workflows on. (3) Enroll 5523 → At Risk, 5525 → Improving, 5527 → Standalone and 5529 → Google Ads. (4) Check that the review companies joined 5466.</li>
+    <li><b>Re-run schedule.</b> Final re-check on the morning of {nxt}, before enrollment. Follow-up audit the same day, after enrollment: tasks created vs this dry run, owners, subtasks and links.</li>
+    <li><b>Run steps on {nxt}.</b> (1) Export lists 5523, 5525, 5527 and 5529. (2) Switch the four workflows on. (3) Enroll 5523 → At Risk, 5525 → Improving, 5527 → Standalone and 5529 → Google Ads.</li>
   </ol>
 </section>
 
@@ -215,14 +201,14 @@ body = f'''<div class="wrap">
   <ul class="changelog">
     <li><b>1 Dec:</b> report reorganised by workflow, with actions first. One run date ({nxt}). Status set to On hold until the owner decision is made. Scope widened to open marketing tasks, the Marketing Services pipeline and Marketing Readiness. Dry run added. Counts refreshed after the Trend to Goal update.</li>
     <li><b>1 Dec, 97 vs 94:</b> no companies were missing. "94" was a fixed number left over from 26 Nov, when the review lists (56) and the Google Ads list (83) together covered 94 companies. It wasn't updated when the lists grew to 97. Ticket checks now cover every list company: {len(REV)} of {len(REV)}.</li>
-    <li><b>30 Nov:</b> suppression reset (25-day path removed, list emptied). The December run is the start date. "Unknown owner goes to Brock" rule added.</li>
-    <li><b>26 Nov:</b> Last Performance Review stamp fixed (fires on completion). Next Performance Review due property added (+2 months). Review due date set to 40 business days. Ticket check now runs from the ticket side.</li>
-    <li><b>25 Nov:</b> trigger lists 5523 / 5525 / 5527 / 5529 introduced. Google Ads no longer uses the suppression list. Fixed-date delay removed.</li>
+    <li><b>30 Nov:</b> the December run set as the start date. "Unknown owner goes to Brock" rule added.</li>
+    <li><b>26 Nov:</b> Review due date set to 40 business days. Ticket check now runs from the ticket side.</li>
+    <li><b>25 Nov:</b> trigger lists 5523 / 5525 / 5527 / 5529 introduced. Fixed-date delay removed.</li>
     <li><b>24 Nov:</b> first audit.</li>
   </ul>
 </section>
 
-<footer>Sources: HubSpot workflows (automation v4), lists 5523 / 5525 / 5527 / 5529 / 5466, companies, tickets and tasks; sheet "Marketing HubSpot Task Management".</footer>
+<footer>Sources: HubSpot workflows (automation v4), lists 5523 / 5525 / 5527 / 5529, companies, tickets and tasks; sheet "Marketing HubSpot Task Management".</footer>
 </div>
 '''
 css_extra = '''<style>
