@@ -89,7 +89,7 @@ subs['Mohammad Abudahab'] += PPC_SUBS * len(GA)
 dry_rows = []
 for o in ['Brock Hegr', 'Sarah Schlosberg', 'Mohammad Abudahab', 'Unassigned (queue)']:
     c = tab.get(o, Counter())
-    lab = o + (' <span class="pill p-high">rule says Brock</span>' if o.startswith('Unassigned') and sum(c.values()) else '')
+    lab = o
     dry_rows.append([lab] + [c.get(k, 0) or '–' for k in cols] + [f'<b>{sum(c.values())}</b>', subs.get(o, 0) or '–'])
 dry_rows.append(['<b>Total</b>'] + [f'<b>{sum(tab[o][k] for o in tab)}</b>' for k in cols] + [f'<b>{len(REV) + len(GA)}</b>', f'<b>{sum(subs.values())}</b>'])
 n5 = sum(1 for r in REV if r['sf'] == 'true'); n4 = len(REV) - n5
