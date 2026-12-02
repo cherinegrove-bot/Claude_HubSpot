@@ -1,0 +1,10 @@
+{
+  "name": "transitions-ticket-primary-contact-sync",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HubSpot workflow custom code action: keeps the Company's Primary Contact associated to the Company's Transitions Ticket(s), swapping it out when the Primary Contact changes.",
+  "main": "src/index.js",
+  "dependencies": {
+    "@hubspot/api-client": "^11.1.0"
+  }
+}
