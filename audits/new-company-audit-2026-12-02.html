@@ -1,0 +1,235 @@
+<title>New Company Intake Audit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Sans:wght@500;600;700&display=swap">
+<style>
+/* Layout: single reading column; summary, then issue list, then one expandable field-by-field table per company */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --fg: #1b2230;
+  --muted: #5b6577;
+  --line: #dfe3ea;
+  --accent: #1f5fae;
+  --ok: #1d7a4a;
+  --ok-bg: #e5f4ec;
+  --bad: #b3261e;
+  --bad-bg: #fbe9e7;
+  --warn: #8a5a00;
+  --warn-bg: #fdf2d8;
+  --info: #475569;
+  --info-bg: #eef1f5;
+  --font-display: "Instrument Sans", "IBM Plex Sans", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151c; --surface: #181d26; --fg: #e4e8ef; --muted: #98a2b3; --line: #2a313d;
+    --accent: #6ea8f0; --ok: #5fcf92; --ok-bg: #16301f; --bad: #f28b82; --bad-bg: #3a1c1a;
+    --warn: #f0c35a; --warn-bg: #352a10; --info: #b4bfcd; --info-bg: #232a35; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151c; --surface: #181d26; --fg: #e4e8ef; --muted: #98a2b3; --line: #2a313d;
+  --accent: #6ea8f0; --ok: #5fcf92; --ok-bg: #16301f; --bad: #f28b82; --bad-bg: #3a1c1a;
+  --warn: #f0c35a; --warn-bg: #352a10; --info: #b4bfcd; --info-bg: #232a35; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 40px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 36px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: 1.9rem; font-weight: 700; }
+h2 { font-size: 1.25rem; font-weight: 600; }
+h3 { font-size: 1.05rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+header { display: grid; gap: 10px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--muted); font-size: 0.9rem; }
+section { display: grid; gap: 14px; }
+
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 2px; }
+.stat b { font-family: var(--font-display); font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 0.85rem; }
+.stat.bad b { color: var(--bad); }
+.stat.ok b { color: var(--ok); }
+.stat.warn b { color: var(--warn); }
+.fixed { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.fixed li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.fixed li span:last-child { flex: 1 1 280px; min-width: 0; }
+@media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.issues { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.issue { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 6px; padding: 12px 16px; display: grid; gap: 4px; }
+.issue.sev-high { border-left-color: var(--bad); }
+.issue.sev-med { border-left-color: var(--warn); }
+.issue.sev-low { border-left-color: var(--info); }
+.issue-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.issue-head strong { font-weight: 600; }
+.issue p { color: var(--muted); font-size: 0.92rem; }
+.issue .who { font-size: 0.85rem; }
+
+.pill { display: inline-block; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.03em; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.p-ok { background: var(--ok-bg); color: var(--ok); }
+.p-bad { background: var(--bad-bg); color: var(--bad); }
+.p-warn { background: var(--warn-bg); color: var(--warn); }
+.p-info { background: var(--info-bg); color: var(--info); }
+
+.table-scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td.v { font-family: var(--font-mono); font-size: 0.82rem; white-space: pre-line; overflow-wrap: anywhere; }
+td.field { font-weight: 500; white-space: nowrap; }
+td.note { color: var(--muted); font-size: 0.85rem; min-width: 180px; }
+tr.row-bad td { background: color-mix(in srgb, var(--bad-bg) 55%, transparent); }
+tr.row-warn td { background: color-mix(in srgb, var(--warn-bg) 55%, transparent); }
+
+details.company { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+details.company > summary { cursor: pointer; list-style: none; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+details.company > summary::-webkit-details-marker { display: none; }
+details.company > summary::before { content: "▸"; color: var(--muted); transition: transform .15s; }
+details.company[open] > summary::before { transform: rotate(90deg); }
+details.company .sum-title { font-family: var(--font-display); font-weight: 600; font-size: 1.02rem; }
+details.company .sum-counts { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.company-body { padding: 0 16px 16px; display: grid; gap: 12px; }
+.company-body .table-scroll { border-radius: 6px; }
+.kv { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 0.88rem; color: var(--muted); }
+.kv b { color: var(--fg); font-weight: 500; }
+.callout { background: var(--info-bg); border-radius: 6px; padding: 12px 14px; font-size: 0.9rem; display: grid; gap: 6px; }
+.callout ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.85rem; color: var(--muted); align-items: center; }
+@media (prefers-reduced-motion: reduce) { details.company > summary::before { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">HubSpot · Company creation audit</div>
+    <h1>New Company Intake Audit</h1>
+    <div class="meta">
+      <span>Window: Nov 25 – Dec 2, 2026</span>
+      <span>Run: Dec 2, 2026</span>
+      <span>Approved workflow: Create Facility from Intake form submission (ID 1852542804)</span>
+    </div>
+    <p>Two checks for every company created in the window. First, was it created by the approved workflow? Second, does the company hold the details from the associated contact's intake form?</p>
+  </header>
+
+  <section>
+    <div class="stats">
+      <div class="stat"><b>9</b><span>Companies created</span></div>
+      <div class="stat bad"><b>8</b><span>Not created by approved workflow</span></div>
+      <div class="stat ok"><b>1</b><span>Created by approved workflow</span></div>
+      <div class="stat bad"><b>1</b><span>Workflow company with a mismatch</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Check 1: How each company was created</h2>
+    <p>One new company came through the approved workflow: Troy Storage Solutions, on Nov 30. The eight StorageLink companies from Nov 25 are still in the window. Ilse Modene created them, seven by an import named "sTORElINK" and one by cloning StorageLink - Sartell.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Company</th><th>Created</th><th>How it was created</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://app.hubspot.com/contacts/45059701/record/0-2/61820075384" target="_blank" rel="noopener">Troy Storage Solutions</a></td><td>Nov 30, 17:47 UTC</td><td>Automation · Create Facility from Intake form submission</td><td><span class="pill p-ok">Approved</span></td></tr>
+          <tr class="row-bad"><td><a href="https://app.hubspot.com/contacts/45059701/record/0-2/61803486596" target="_blank" rel="noopener">StorageLink - Monticello, Chelsea Rd</a></td><td>Nov 25, 16:54 UTC</td><td>Import "sTORElINK" · Ilse Modene</td><td><span class="pill p-bad">Not approved</span></td></tr>
+          <tr class="row-bad"><td><a href="https://app.hubspot.com/contacts/45059701/record/0-2/61787396127" target="_blank" rel="noopener">StorageLink - Eastside St. Cloud</a></td><td>Nov 25, 16:54 UTC</td><td>Import "sTORElINK" · Ilse Modene</td><td><span class="pill p-bad">Not approved</span></td></tr>
+          <tr class="row-bad"><td><a href="https://app.hubspot.com/contacts/45059701/record/0-2/61805032481" target="_blank" rel="noopener">StorageLink - St. Joseph</a></td><td>Nov 25, 16:54 UTC</td><td>Import "sTORElINK" · Ilse Modene</td><td><span class="pill p-bad">Not approved</span></td></tr>
+          <tr class="row-bad"><td><a href="https://app.hubspot.com/contacts/45059701/record/0-2/61774027609" target="_blank" rel="noopener">StorageLink - West St. Cloud</a></td><td>Nov 25, 16:54 UTC</td><td>Import "sTORElINK" · Ilse Modene</td><td><span class="pill p-bad">Not approved</span></td></tr>
+          <tr class="row-bad"><td><a href="https://app.hubspot.com/contacts/45059701/record/0-2/61794643874" target="_blank" rel="noopener">StorageLink - Sartell</a></td><td>Nov 25, 16:54 UTC</td><td>Import "sTORElINK" · Ilse Modene</td><td><span class="pill p-bad">Not approved</span></td></tr>
+          <tr class="row-bad"><td><a href="https://app.hubspot.com/contacts/45059701/record/0-2/61806581684" target="_blank" rel="noopener">StorageLink - Monticello, Dundas Rd</a></td><td>Nov 25, 16:54 UTC</td><td>Import "sTORElINK" · Ilse Modene</td><td><span class="pill p-bad">Not approved</span></td></tr>
+          <tr class="row-bad"><td><a href="https://app.hubspot.com/contacts/45059701/record/0-2/61803794298" target="_blank" rel="noopener">StorageLink - County Rd 74</a></td><td>Nov 25, 16:54 UTC</td><td>Import "sTORElINK" · Ilse Modene</td><td><span class="pill p-bad">Not approved</span></td></tr>
+          <tr class="row-bad"><td><a href="https://app.hubspot.com/contacts/45059701/record/0-2/61770271060" target="_blank" rel="noopener">StorageLink - Roosevelt Rd</a></td><td>Nov 25, 17:39 UTC</td><td>Cloned from StorageLink - Sartell · Ilse Modene</td><td><span class="pill p-bad">Not approved</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Issues to review</h2>
+    <p>Most serious first.</p>
+    <ul class="issues">
+      <li class="issue sev-high">
+        <div class="issue-head"><span class="pill p-bad">High</span><strong>8 StorageLink companies were created outside the approved workflow</strong></div>
+        <p>This was first flagged on Nov 26 and is still open. All eight are linked to Bruce Stainbrook, who hasn't submitted an intake form, so there's no intake data to check them against. They were edited on Dec 1. Prior Software is now "Sitelink" on Chelsea Rd, Sartell and County Rd 74, but still blank on the other five. St. Joe was renamed St. Joseph.</p>
+        <div class="who">Monticello Chelsea Rd, Eastside St. Cloud, St. Joseph, West St. Cloud, Sartell, Monticello Dundas Rd, County Rd 74, Roosevelt Rd</div>
+      </li>
+      <li class="issue sev-med">
+        <div class="issue-head"><span class="pill p-warn">Medium</span><strong>The workflow still leaves Prior Software blank</strong></div>
+        <p>Troy's form says "Other". The company's Prior Software is empty, and the answer went to "Current Software (at onboarding)" instead. This is the third time, after the four Lifestyle Storage companies and Bear Creek. The workflow's field mapping needs fixing.</p>
+        <div class="who">Troy Storage Solutions</div>
+      </li>
+      <li class="issue sev-low">
+        <div class="issue-head"><span class="pill p-info">Check</span><strong>Troy's prior software is "Other" with no name</strong></div>
+        <p>The customer chose "Other" but left the comment field for which software empty. Ask them which system they use.</p>
+        <div class="who">Troy Storage Solutions</div>
+      </li>
+      <li class="issue sev-low">
+        <div class="issue-head"><span class="pill p-info">Check</span><strong>Troy's EIN field has extra text</strong></div>
+        <p>The EIN is stored as <code>LMRE - 87-2040130</code>, copied from the form. The legal entity is a three-way tenancy in common, so confirm that this is the EIN billing should use.</p>
+        <div class="who">Troy Storage Solutions</div>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Check 2: Intake form vs. company, field by field</h2>
+    <div class="legend">
+      <span class="pill p-ok">Match</span>
+      <span class="pill p-bad">Mismatch</span>
+      <span>Bank account numbers are masked to the last 4 digits.</span>
+    </div>
+
+    <details class="company" open>
+      <summary>
+        <span class="sum-title">Troy Storage Solutions</span>
+        <span class="sum-counts"><span class="pill p-ok">18 match</span><span class="pill p-bad">1 mismatch</span></span>
+      </summary>
+      <div class="company-body">
+        <div class="kv">
+          <span>Company <b><a href="https://app.hubspot.com/contacts/45059701/record/0-2/61820075384" target="_blank" rel="noopener">61820075384</a></b></span>
+          <span>Contact <b><a href="https://app.hubspot.com/contacts/45059701/record/0-1/223904842871" target="_blank" rel="noopener">Lee Fjord</a></b></span>
+          <span>Latest form <b>ACH Capture</b> · Nov 30 (2 submissions)</span>
+        </div>
+        <div class="table-scroll"><table>
+          <thead><tr><th>Field</th><th>Intake form (contact)</th><th>Company</th><th>Status</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Street address</td><td class="v">1454 S Main St</td><td class="v">1454 S Main St</td><td><span class="pill p-ok">Match</span></td><td class="note"></td></tr>
+            <tr><td class="field">City / State / Zip</td><td class="v">Troy, MO 63379</td><td class="v">Troy, MO 63379</td><td><span class="pill p-ok">Match</span></td><td class="note"></td></tr>
+            <tr><td class="field">Country</td><td class="v">USA</td><td class="v">USA</td><td><span class="pill p-ok">Match</span></td><td class="note"></td></tr>
+            <tr><td class="field">Phone</td><td class="v">+16362907780</td><td class="v">+16362907780</td><td><span class="pill p-ok">Match</span></td><td class="note"></td></tr>
+            <tr><td class="field">Units</td><td class="v">149</td><td class="v">149</td><td><span class="pill p-ok">Match</span></td><td class="note"></td></tr>
+            <tr><td class="field">Website</td><td class="v">thestoragemall.com/storage-locations/mo/troy/1454-s-main-st</td><td class="v">thestoragemall.com/storage-locations/mo/troy/1454-s-main-st</td><td><span class="pill p-ok">Match</span></td><td class="note">Both include tracking parameters (?utm_…), which you could trim.</td></tr>
+            <tr><td class="field">Entity / business address</td><td class="v">PO Box 668 Pevely MO 63070</td><td class="v">PO Box 668 Pevely MO 63070</td><td><span class="pill p-ok">Match</span></td><td class="note"></td></tr>
+            <tr class="row-warn"><td class="field">Entity EIN</td><td class="v">LMRE - 87-2040130</td><td class="v">LMRE - 87-2040130</td><td><span class="pill p-ok">Match</span></td><td class="note">Has extra text before the number.</td></tr>
+            <tr><td class="field">Legal entity</td><td class="v">LMRE LLC, LLC. (33.34%) Greentree, Capital Partners (33.33%), &amp; James B. Fjord (33.33%) (TIC)</td><td class="v">LMRE LLC, LLC. (33.34%) Greentree, Capital Partners (33.33%), &amp; James B. Fjord (33.33%) (TIC)</td><td><span class="pill p-ok">Match</span></td><td class="note"></td></tr>
+            <tr><td class="field">Owner home address</td><td class="v">9047 Sappington Rd. Saint Louis MO 63126</td><td class="v">9047 Sappington Rd. Saint Louis MO 63126</td><td><span class="pill p-ok">Match</span></td><td class="note"></td></tr>
+            <tr class="row-bad"><td class="field">Prior software</td><td class="v">Other</td><td class="v">(blank)</td><td><span class="pill p-bad">Missing</span></td><td class="note">The answer went to Current Software (at onboarding) instead. No software named in the comment field.</td></tr>
+            <tr><td class="field">Tenant insurance</td><td class="v">SafeLease</td><td class="v">SafeLease</td><td><span class="pill p-ok">Match</span></td><td class="note"></td></tr>
+            <tr><td class="field">Mgmt software login</td><td class="v">None</td><td class="v">None</td><td><span class="pill p-ok">Match</span></td><td class="note"></td></tr>
+            <tr><td class="field">Status</td><td class="v">Onboarding</td><td class="v">Onboarding</td><td><span class="pill p-ok">Match</span></td><td class="note"></td></tr>
+            <tr><td class="field">Bank name</td><td class="v">Southern Bank</td><td class="v">Southern Bank</td><td><span class="pill p-ok">Match</span></td><td class="note"></td></tr>
+            <tr><td class="field">Account holder</td><td class="v">LMRE, LLC</td><td class="v">LMRE, LLC</td><td><span class="pill p-ok">Match</span></td><td class="note"></td></tr>
+            <tr><td class="field">Account type / no.</td><td class="v">Checking · ••••9435</td><td class="v">Checking · ••••9435</td><td><span class="pill p-ok">Match</span></td><td class="note"></td></tr>
+            <tr><td class="field">Routing number</td><td class="v">281573259</td><td class="v">281573259</td><td><span class="pill p-ok">Match</span></td><td class="note">9 digits.</td></tr>
+            <tr><td class="field">Entity business documentation</td><td class="v">Uploaded file (TIC Agreement, pdf)</td><td class="v">Same file link</td><td><span class="pill p-ok">Match</span></td><td class="note"></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </details>
+  </section>
+
+  <section>
+    <h2>How this was checked</h2>
+    <div class="callout">
+      <ul>
+        <li>Companies: every company with a create date from Nov 25 to Dec 2, 2026. The record source shows whether a company came from a workflow, an import or a clone, and who created it.</li>
+        <li>Intake answers: HubSpot stores form answers on the contact, so the contact's values stand in for the submission. When a contact submits more than once, only the latest answers are kept.</li>
+        <li>Troy Storage Solutions was created at 17:47 UTC on Nov 30, after the Nov 30 check had already run, which is why that check found nothing.</li>
+        <li>Bear Creek and Merchants were created before Nov 25, so they're outside this window. Their results are in the Nov 26 report.</li>
+      </ul>
+    </div>
+  </section>
+</div>
