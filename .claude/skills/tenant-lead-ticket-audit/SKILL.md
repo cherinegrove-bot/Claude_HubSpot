@@ -46,7 +46,10 @@ already worked the lead). Run Step 1 a second time **without** the
 `hs_lead_status` and `lifecyclestage` filters and list any extra contacts in a
 separate "Criteria changed since creation" section, still evaluated against the rule.
 
-In-scope facility tags (18):
+In-scope facility tags.
+Audit days up to and including 2026-12-02 use the ORIGINAL 18 tags (the first 18
+below). From audit day 2026-12-03 the workflow uses all 61 tags below (updated
+by the user on 2026-12-02; HubSpot stores the Millisap tag in lower case).
 ```
 f__space_station_storage
 f__prime_vault_self_storage
@@ -66,7 +69,58 @@ f__securely_storage
 f__iron_mountain_storage
 f__mendon_secure_storage
 f__raymond_clinton_mini_storage
+f__sunny_storage
+f__fowler_co_storage
+f__north_star_storage
+f__pillar_storage
+f__burgreen_storage
+f__center_point_sefl_storage
+f__eastland_storage_solutions
+f__r_and_r_storage_&_rv
+f__beaver_street_storage
+f__blue_ridge_storage_solutions
+f__southern_home
+f__easy_storage_forest_city
+f__prestige_self_storage
+f__madras_self_storage
+f__northwest_valley_rv_storage
+f__the_unit_storage
+f__the_storage_place_on_moody
+f__fast_&_ez_south_tulsa
+f__fast_&_ez_tulsa
+f__fast_&_ez_phoenix
+f__fast_&_ez_las_vegas
+f__fast_&_ez_spring_valley
+f__fast_&_ez_montclair
+f__fast_&_ez_chandler
+f__fast_&_ez_boiling_springs
+f__attic_selfstor_belleville
+f__attic_selfstor_rockville
+f__attic_selfstor_greencastle
+f__attic_selfstor_brazil
+f__attic_selfstor_plaifield
+f__attic_selfstor_bainbridge
+f__fast_&_ez_north_las_vegas
+f__fast_&_ez_hickory
+f__fast_&_ez_fontana
+f__fast_&_ez_vista
+f__honeycrisp_self_storage_millisap_tx
+f__honeycrisp_self_storage_tolar
+f__vault_self_storage
+f__vault_self_storage_avon
+f__lafayette_store_it_grant_street
+f__lafayette_store_it_hwy_27
+f__white_pine_storage_west_division
+f__white_pine_storage_s_29
 ```
+
+### Scope from 2026-12-03: every facility
+From audit day 2026-12-03, drop the facility_tag filter and audit EVERY new
+Tenant contact (same other criteria), because the rule now covers all facilities:
+- facility_tag in the 61-tag list AND source = Internet Website -> NO ticket
+- facility_tag in the 61-tag list AND any other source -> ticket
+- facility_tag NOT in the list (or blank) -> ticket, whatever the source
+Expect roughly 20-60 contacts a day; page through all of them.
 
 Properties to pull: `hs_object_id, firstname, lastname, email, facility_tag,
 source, software_source, createdate, last_synced_at, hs_lead_status, lifecyclestage`.
@@ -106,6 +160,8 @@ and `hs_pipeline = 753749611`) before being called "no ticket".
 `isWebsite` = `source` trimmed and lower-cased equals `internet website`
 (exact; "Internet StorEdge Website", "Web - Company Website" etc. are NOT website).
 Blank source → not website (ticket expected), but flag it.
+
+For a facility NOT in the list, treat isWebsite as "no" (ticket expected).
 
 | isWebsite | Workflow ticket in Tenant Leads? | Result |
 |---|---|---|
