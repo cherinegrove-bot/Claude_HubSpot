@@ -1,0 +1,9 @@
+{
+  "name": "contact-phone-dedupe-merge",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/index.js",
+  "dependencies": {
+    "@hubspot/api-client": "^11.1.0"
+  }
+}
