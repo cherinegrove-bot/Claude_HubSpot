@@ -35,7 +35,7 @@ Numbers without a `+` are treated as US/Canada (+1).
 1. Contact-based workflow. Enrollment: **Phone Number is known** OR **Mobile Phone
    Number is known** OR **Alt. Phone is known**. Turn on re-enrollment for changes
    to each of those properties.
-2. Add action → **Custom code**, Node.js 20.x, paste `src/index.js`.
+2. Add action → **Custom code**, Node.js 24.x, paste `src/index.js`.
 3. Secret `PRIVATE_APP_ACCESS_TOKEN` with scopes `crm.objects.contacts.read` and
    `crm.objects.contacts.write`.
 4. Add the output fields above.

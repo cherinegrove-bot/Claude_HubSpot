@@ -51,7 +51,7 @@ number is already formatted when the search runs:
 2. Action 1: **contact-phone-format**.
 3. Action 2: **Delay 2 minutes.** Aircall and forms often create the two records
    seconds apart; the delay lets both exist before the search.
-4. Action 3: **Custom code**, Node.js 20.x, paste `src/index.js`.
+4. Action 3: **Custom code**, Node.js 24.x, paste `src/index.js`.
 5. Secret `PRIVATE_APP_ACCESS_TOKEN`, scopes `crm.objects.contacts.read` and
    `crm.objects.contacts.write`.
 6. Add the output fields above.

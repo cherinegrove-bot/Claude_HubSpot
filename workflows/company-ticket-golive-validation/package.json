@@ -5,6 +5,6 @@
   "description": "HubSpot workflow custom code action: validates that a Company's Target Go-Live Date matches the Target Go Live Date on its associated Onboarding Pipeline Ticket.",
   "main": "src/index.js",
   "dependencies": {
-    "@hubspot/api-client": "^11.1.0"
+    "@hubspot/api-client": "^13.0.0"
   }
 }

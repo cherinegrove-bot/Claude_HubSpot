@@ -35,7 +35,7 @@ action to route the workflow, e.g. notify the deal/onboarding owner on
 1. **Workflow**: Create (or open) a Company-based workflow, enrollment
    trigger of your choice (e.g. re-enrollment on `target_golive_date`
    change, or "Ticket property changed" via a companion workflow).
-2. **Add action → Custom code**, language **Node.js 20.x**.
+2. **Add action → Custom code**, language **Node.js 24.x**.
 3. Paste in `src/index.js`.
 4. **Add dependency**: `@hubspot/api-client` (see `package.json`).
 5. **Add a secret** named `PRIVATE_APP_ACCESS_TOKEN`, pointing at a Private

@@ -4,6 +4,6 @@
   "private": true,
   "main": "src/index.js",
   "dependencies": {
-    "@hubspot/api-client": "^11.1.0"
+    "@hubspot/api-client": "^13.0.0"
   }
 }
