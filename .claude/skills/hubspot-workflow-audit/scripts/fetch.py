@@ -470,6 +470,20 @@ def fetch_weekly(a, flows):
                 if not after:
                     break
             print(f'deleted tasks scanned: {scanned}; deleted from the team workflows (window and the {days} days before): {len(deleted)}')
+    supp = []
+    sl = (mc or {}).get('suppression_list') or {}
+    if sl.get('list_id'):                  # members of the workflows' suppression list, with when each was added
+        after = None
+        while True:
+            d = req(f'/crm/v3/lists/{sl["list_id"]}/memberships?limit=250' + (f'&after={after}' if after else ''))
+            supp += [r for r in d.get('results', []) if isinstance(r, dict)]
+            after = (d.get('paging') or {}).get('next', {}).get('after')
+            if not after:
+                break
+        for r in supp:
+            assoc.setdefault('_supp_' + str(r.get('recordId')), {})['companies'] = [{'id': str(r.get('recordId'))}]
+        print(f'suppression list {sl["list_id"]}: {len(supp)} companies')
+    save(a.work, 'suppression_list.json', supp)
     save(a.work, 'lookback_tasks.json', look)
     save(a.work, 'deleted_tasks.json', deleted)
     save(a.work, 'task_assoc.json', assoc)

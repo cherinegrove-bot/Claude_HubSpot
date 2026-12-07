@@ -3,7 +3,7 @@
 This file and `Marketing_Master_Rules.xlsx` hold everything specific to Marketing Services. The skill
 (`.claude/skills/hubspot-workflow-audit/SKILL.md`) is general and reads them with `--team marketing`.
 
-- **Last updated:** 2026-11-11
+- **Last updated:** 2026-12-07
 - **Edited by:** WLS (Cherine's team). Change this file only when a rule or decision changes.
 
 ## Basics
@@ -14,19 +14,21 @@ This file and `Marketing_Master_Rules.xlsx` hold everything specific to Marketin
   - Manual tasks in this queue (e.g. "Marketing Request - ...") are not made by a workflow and are not checked.
 - **Start date:** 2026-10-06. Nothing before this date is checked. Never audit backwards.
 - **Window:** monthly (Cherine, 2026-11-20). The audit runs on the **5th of each month at 08:00** (Johannesburg) and covers the 5th of the previous month to the 4th of this month (US Eastern days). The review workflows are run on the 5th, so each month's enrollments are checked in the following month's run. (Until 2026-11-20: weekly, Friday to Thursday.)
-- **Workflows audited** (confirmed by Cherine, 2026-11-10):
+- **Workflows audited** (confirmed by Cherine, 2026-11-10; Google Ads added 2026-12-07):
   - Standalone Marketing | Monthly Performance Reviews | Marketing Services (UPDATED) (1892197644)
-  - Improving Monthly Performance Reviews | Marketing Services (UPDATED) (1892196753)
-  - At Risk Monthly Performance Reviews | Marketing Services (UPDATED) (1892165928)
+  - Improving | Monthly Performance Reviews | Marketing Services (UPDATED) (1892196753), renamed on 2026-12-04 (was "Improving Monthly Performance Reviews | …")
+  - At Risk | Monthly Performance Reviews | Marketing Services (UPDATED) (1892165928), renamed on 2026-12-04 (was "At Risk Monthly Performance Reviews | …")
+  - Google Ads (PPC) | Marketing Services (UPDATED) (1892197744)
+- **Changes of 2026-12-04 confirmed** (Cherine, 2026-12-07). The master rules file was updated from the live workflows that day. On all three review workflows: renamed (Improving, At Risk), due date 45 → 40 business days, the 45-day delay after each task replaced by "add to list 5466" (the suppression list, rule 12), and "Not Assigned" / any other Portfolio Manager now goes to a random split between Brock Hegr and Sarah Schlosberg instead of an unowned task. Google Ads (PPC) is enrolled by hand too (its monthly schedule was removed).
 
 ## Rules
 
-1. **Enrollment is manual.** Since 2026-11-07 the three workflows only enroll companies someone adds by hand (planned, Cherine, 2026-11-10). They no longer run on the 5th.
+1. **Enrollment is manual.** Since 2026-11-07 the review workflows only enroll companies someone adds by hand (planned, Cherine, 2026-11-10), on the 5th of each month. Google Ads (PPC) is manual too since 2026-12-04.
    - So the audit doesn't work out who *should* have got a review. "Were the tasks created?" checks only the tasks that were made: owner, queue, associations and subtasks.
 2. Only **Live** companies get review tasks (Status = Live). A review task on a company that isn't Live is reported.
 3. Every **main task** is associated with **exactly one company** and with that company's **Marketing ticket**.
-4. **Subtasks must not be associated with a ticket.**
-5. Every task the three workflows create is in the **Marketing Services queue** (13519272).
+4. **Subtasks must be associated with the company's Marketing ticket** (Marketing Services pipeline 916005534), for all four workflows (Cherine, 2026-12-07). **This is the opposite of CS Ops**, where subtasks must not be linked to a ticket; each team's rule is set in its own file. (Until 2026-12-07 this file said subtasks must not be linked.)
+5. Every task the three review workflows create is in the **Marketing Services queue** (13519272). The Google Ads (PPC) task has no queue set: open question W-2, shown in its own section, not as a problem.
 
 ### Enrollment checks (because enrollment is manual)
 
@@ -36,15 +38,19 @@ Decided by Cherine on 2026-11-11. Each enrolled company is checked instead of "w
    - **Standalone:** Live, PPC Enrolled = Yes, Standalone Services includes Marketing.
    - **Improving:** Live, PPC Enrolled = Yes, Trend to Goal = Improving, Customer Tier Enterprise, Tier 1 or Tier 2 - L1.
    - **At Risk:** Live, PPC Enrolled = Yes, Trend to Goal = At Risk, Customer Tier Enterprise, Tier 1, Tier 2 - L1, Tier 2 - L2 or Tier 3.
-7. **Right owner.** The task's owner is the one the workflow's branches give for the company's Marketing Portfolio Manager (no owner for "Not Assigned").
-8. **Right subtasks.** Every review has Google Business Profile, Website Health & Optimization, Website Performance (GA4 & Search Console) and HubSpot Marketing Card, plus Sparefoot (if active) only when SpareFoot (Y/N) = Yes.
-9. **Not enrolled twice.** No company gets a review task within 45 days of another review task from any of the three workflows.
+   - **Google Ads (PPC):** not checked. Which companies should be enrolled isn't decided yet: open question W-3.
+7. **Right owner.** The task's owner is the one the workflow's branches give for the company's Marketing Portfolio Manager. Since 2026-12-04, "Not Assigned" or any other value goes to a random split, so **Brock Hegr or Sarah Schlosberg** is right for those. Google Ads always goes to Mohammad Abudahab.
+8. **Right subtasks.**
+   - **Reviews:** Google Business Profile, Website Health & Optimization, Website Performance (GA4 & Search Console) and HubSpot Marketing Card, plus Sparefoot (if active) only when SpareFoot (Y/N) = Yes.
+   - **Google Ads (PPC):** exactly these 11 (Cherine, 2026-12-07): Account active; conversion tracking set up correctly · Facility-specific ad groups · Search terms reviewed · Ad copy / assets current · Search — Conversion Rate ≥ 15% · Search & PMAX — Cost per Conversion ≤ $35 · Search — Click-Through Rate ≥ 7.5% · Performance Max — Cost per Conversion < $35 · Had a purchase, OR more than 4 calls, in the last month · CAC under 2.5× the average rental rate · Meta / other paid (if run).
+9. **Not enrolled twice.** No company gets a review task within 45 days of another review task from any of the three review workflows (Google Ads isn't counted).
 10. **Deleted tasks.** Review tasks and subtasks from the three workflows deleted during the window are listed (count, workflow, owner, when). HubSpot doesn't say who deleted them.
 11. **Coverage.** Live companies with PPC Enrolled = Yes that have had no review task in the last 45 days are listed in two groups (Cherine, 2026-11-11): those that fit a review workflow today (with which one), and those that fit none (e.g. Trend to Goal On Track), shown for information.
     - Review tasks made before the start date count as a company's last review; they're used only for this date, never audited.
     - Deleted review tasks don't count as a review.
-    - A company that's still in a workflow's 45-day wait isn't listed (rule 12), so the "fits a review workflow" group is exactly the companies that should have got the task and didn't.
-12. **In the 45-day wait** (Cherine, 2026-11-11). Every path ends with a 45-day delay after the task, and HubSpot won't enroll a company again until it's out. The page lists, per workflow, every company in the wait now: the date it got the task (the action just above the delay), when the wait ends, and whether the task is open, completed or deleted. Labelled INFERENCE: HubSpot's API doesn't show enrollments, so this is worked out from the tasks.
+    - A company on the suppression list (rule 12) isn't listed, so the "fits a review workflow" group is exactly the companies that should have got the task and didn't.
+12. **Suppression list** (Cherine, 2026-12-07). Since 2026-12-04 there's no delay after the task: the workflow adds the company to list 5466 "Marketing Services Tasks | Monthly Performance Review | Workflow Suppression list". The page lists the companies on it now, with when each was added and its latest review task (workflow, date). They're left out of the coverage list (rule 11).
+13. **In the 45-day wait** (Cherine, 2026-11-11; **no longer applies** since the delays were removed on 2026-12-04, kept for reference). Every path ends with a 45-day delay after the task, and HubSpot won't enroll a company again until it's out. The page lists, per workflow, every company in the wait now: the date it got the task (the action just above the delay), when the wait ends, and whether the task is open, completed or deleted. Labelled INFERENCE: HubSpot's API doesn't show enrollments, so this is worked out from the tasks.
     - A deleted task no longer shows its company. It's matched to a company only when that's unambiguous: same run and owner, and exactly as many companies that fitted the workflow then, weren't already in its wait and got no other task from that run. Otherwise it's shown as "not matched". Deleted tasks made before the start date are never matched.
     - A company can be in two workflows' waits at once (e.g. Improving on 5 October, At Risk on 5 November).
     - The fetch reads the team's tasks and deleted tasks from the 90 days before the window, so a run can tell who was already in a wait.
@@ -56,18 +62,20 @@ The three workflows create the same task title. Each workflow counts as its own 
 
 | # | Task type | Made by (workflow ID) | When | Who should get it (from the workflow settings) |
 |---|---|---|---|---|
-| 1 | Standalone Marketing review | 1892197644 | Manual enrollment | The company's Marketing Portfolio Manager (Brock Hegr, Sarah Schlosberg or Mohammad Abudahab); no owner when it's "Not Assigned" |
-| 2 | Improving review | 1892196753 | Manual enrollment | Same as above |
-| 3 | At Risk review | 1892165928 | Manual enrollment | Same as above |
+| 1 | Standalone Marketing review | 1892197644 | Manual enrollment (the 5th) | The company's Marketing Portfolio Manager (Brock Hegr, Sarah Schlosberg or Mohammad Abudahab); "Not Assigned" or other: Brock or Sarah at random |
+| 2 | Improving review | 1892196753 | Manual enrollment (the 5th) | Same as above |
+| 3 | At Risk review | 1892165928 | Manual enrollment (the 5th) | Same as above |
+| 4 | Google Ads (PPC) check | 1892197744 | Manual enrollment | Mohammad Abudahab |
 
-- **Task title:** "Marketing Performance Review", due 45 business days after creation at 08:00, in queue 13519272.
+- **Review task:** "Marketing Performance Review", due 40 business days after creation at 08:00 (45 until 2026-12-04), in queue 13519272.
+- **Google Ads task:** "Marketing Performance Review Checklist - Google Ads (PPC) Check", due 20 business days after creation at 08:00, no queue (W-2), with 11 checklist subtasks (rule 8).
 - **Subtasks seen in the records** (not in the workflow settings the API returns): Google Business Profile, Website Health & Optimization, Website Performance (GA4 & Search Console), HubSpot Marketing Card, Sparefoot (if active).
 
 ## Decisions so far
 
 - **Manual enrollment** is planned (Cherine, 2026-11-10). Only created tasks are checked (rule 1).
 - **Company scope:** Live only (Cherine, 2026-11-10). PPC Enrolled is not part of the scope.
-- **Ticket association:** main tasks need both the company and its Marketing ticket (Cherine, 2026-11-10).
+- **Ticket association:** main tasks need both the company and its Marketing ticket (Cherine, 2026-11-10). Subtasks need the Marketing ticket too (Cherine, 2026-12-07; rule 4).
 - **Task types:** one per workflow (Cherine, 2026-11-10).
 - **demo Facility** (44541671248) is left out, as for CS Ops (Cherine, 2026-11-10).
 - **Wrong company** (Question 2):
@@ -81,6 +89,8 @@ Report these once per run, in their own section, not as new problems every week.
 
 | Item | Question | Asked |
 |---|---|---|
+| W-2 | **Should the Google Ads (PPC) task be in the Marketing Services queue?** Its Create task action has no queue, so its tasks (91 on 4 December) aren't in any queue. Not decided yet (Cherine, 2026-12-07); its tasks outside the queue are listed under this item, not as problems. | 2026-12-07 |
+| W-3 | **Which companies should be enrolled in Google Ads (PPC)?** It's enrolled by hand, so there's nothing in the settings to check against. Not decided yet (Cherine, 2026-12-07); the "right workflow" check is skipped for Google Ads until then. | 2026-12-07 |
 | W-1 | **Were the 6 November deletions planned?** 192 tasks from the 5 November run were deleted on 6 November, 20:24 to 20:28 UTC: 34 review tasks (At Risk 21, Improving 13; Brock Hegr 24, Sarah Schlosberg 10) and 158 subtasks. Deleted tasks from that day are listed under this item, not as new problems. Found on 2026-11-11 (VERIFIED, records): every task from that run that had an owner was deleted, and the 8 kept are all unowned; none had been started; 15 of the 34 were marked Completed by Ilse Modene in HubSpot 5 to 15 seconds before deletion, the other 19 were deleted with no change first (who deleted them needs HubSpot's audit log, which the token can't read); none were replaced by another review task; 14 of the facilities already had an open review task from 5 October in the other workflow. The facilities stay in the 45-day wait until 20 December. Being asked to Cherine. | 2026-11-10 |
 
 ## Changes not yet confirmed
@@ -182,7 +192,10 @@ The scripts read this block. Keep it in step with the text above.
   "links": {
     "main_task_company": true,
     "main_task_ticket": true,
-    "subtask_ticket_forbidden": true
+    "subtask_ticket_forbidden": false,
+    "subtask_ticket_required": true,
+    "subtask_ticket_pipeline": "916005534",
+    "subtask_ticket_label": "Marketing ticket"
   },
   "task_types": [
     {
@@ -205,6 +218,13 @@ The scripts read this block. Keep it in step with the text above.
         "1892165928"
       ],
       "title": "^marketing performance review$"
+    },
+    {
+      "name": "Google Ads (PPC) check",
+      "workflows": [
+        "1892197744"
+      ],
+      "title": "google ads \\(ppc\\) check"
     }
   ],
   "no_task_workflows": [],
@@ -212,6 +232,29 @@ The scripts read this block. Keep it in step with the text above.
   "not_readable": [],
   "branch_reasons": [],
   "waiting_on": [
+    {
+      "id": "W-2",
+      "title": "Google Ads (PPC) task queue",
+      "asked": "2026-12-07",
+      "detail": "The Google Ads (PPC) Create task action has no queue, so its tasks aren't in Marketing Services (91 on 4 December). Cherine isn't sure yet whether they should be.",
+      "question": "Should the Google Ads (PPC) task be in the Marketing Services queue?",
+      "workflows": [
+        "1892197744"
+      ],
+      "fold_kinds": [
+        "not_in_queue"
+      ]
+    },
+    {
+      "id": "W-3",
+      "title": "Who should be enrolled in Google Ads (PPC)",
+      "asked": "2026-12-07",
+      "detail": "Google Ads (PPC) is enrolled by hand, so its settings don't say which companies should get it. The 'right workflow' check is skipped for it until this is decided.",
+      "question": "Which companies should be enrolled in Google Ads (PPC)?",
+      "workflows": [
+        "1892197744"
+      ]
+    },
     {
       "id": "W-1",
       "title": "Review tasks deleted on 6 November",
@@ -240,7 +283,8 @@ The scripts read this block. Keep it in step with the text above.
     "task_types": [
       "Standalone Marketing review",
       "Improving review",
-      "At Risk review"
+      "At Risk review",
+      "Google Ads (PPC) check"
     ],
     "fit": {
       "1892197644": {
@@ -347,21 +391,74 @@ The scripts read this block. Keep it in step with the text above.
     },
     "owner": true,
     "subtasks": {
-      "required": [
-        "Google Business Profile",
-        "Website Health & Optimization",
-        "Website Performance (GA4 & Search Console)",
-        "HubSpot Marketing Card"
-      ],
-      "conditional": [
-        {
-          "title": "Sparefoot (if active)",
-          "property": "sparefoot__y_n_",
-          "values": [
-            "true"
+      "by_type": {
+        "Standalone Marketing review": {
+          "required": [
+            "Google Business Profile",
+            "Website Health & Optimization",
+            "Website Performance (GA4 & Search Console)",
+            "HubSpot Marketing Card"
+          ],
+          "conditional": [
+            {
+              "title": "Sparefoot (if active)",
+              "property": "sparefoot__y_n_",
+              "values": [
+                "true"
+              ]
+            }
+          ]
+        },
+        "Improving review": {
+          "required": [
+            "Google Business Profile",
+            "Website Health & Optimization",
+            "Website Performance (GA4 & Search Console)",
+            "HubSpot Marketing Card"
+          ],
+          "conditional": [
+            {
+              "title": "Sparefoot (if active)",
+              "property": "sparefoot__y_n_",
+              "values": [
+                "true"
+              ]
+            }
+          ]
+        },
+        "At Risk review": {
+          "required": [
+            "Google Business Profile",
+            "Website Health & Optimization",
+            "Website Performance (GA4 & Search Console)",
+            "HubSpot Marketing Card"
+          ],
+          "conditional": [
+            {
+              "title": "Sparefoot (if active)",
+              "property": "sparefoot__y_n_",
+              "values": [
+                "true"
+              ]
+            }
+          ]
+        },
+        "Google Ads (PPC) check": {
+          "required": [
+            "Account active; conversion tracking set up correctly (check \"no recent conversions\").",
+            "Ad copy / assets current; promos match website; geo tight; landing page connected.",
+            "CAC under 2.5× the average rental rate.",
+            "Facility-specific ad groups (not a generic catch-all).",
+            "Had a purchase, OR more than 4 calls, in the last month.",
+            "Meta / other paid (if run): same spend-vs-budget & conversion checks.",
+            "Performance Max — Cost per Conversion < $35.",
+            "Search & PMAX — Cost per Conversion ≤ $35.",
+            "Search terms reviewed — add high-intent terms, add negatives.",
+            "Search — Click-Through Rate ≥ 7.5%.",
+            "Search — Conversion Rate ≥ 15%."
           ]
         }
-      ]
+      }
     },
     "duplicate_days": 45,
     "deleted": true,
@@ -383,10 +480,37 @@ The scripts read this block. Keep it in step with the text above.
             "true"
           ]
         }
+      ],
+      "task_types": [
+        "Standalone Marketing review",
+        "Improving review",
+        "At Risk review"
       ]
     },
-    "wait_days": 90
+    "wait_days": 90,
+    "duplicate_types": [
+      "Standalone Marketing review",
+      "Improving review",
+      "At Risk review"
+    ],
+    "suppression_list": {
+      "list_id": "5466",
+      "name": "Marketing Services Tasks | Monthly Performance Review | Workflow Suppression list",
+      "task_types": [
+        "Standalone Marketing review",
+        "Improving review",
+        "At Risk review"
+      ]
+    }
   },
-  "manual_tasks_not_checked": true
+  "manual_tasks_not_checked": true,
+  "old_workflow_names": {
+    "Improving Monthly Performance Reviews | Marketing Services (UPDATED)": [
+      "1892196753"
+    ],
+    "At Risk Monthly Performance Reviews | Marketing Services (UPDATED)": [
+      "1892165928"
+    ]
+  }
 }
 ```

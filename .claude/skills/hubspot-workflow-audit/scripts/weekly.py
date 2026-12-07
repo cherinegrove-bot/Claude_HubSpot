@@ -228,6 +228,11 @@ def evaluate(cid, wid, when, type_name, pre=False, _no_hold=False):
             lst = ', '.join(f'list {l} "{LIST_NAMES.get(l, "")}"' for l in rules.referenced_lists({'s': sup}))
             return {'state': 'not_expected', 'reason': f'excluded by rule: on {lst or "the suppression"}', 'label': 'VERIFIED (config)', 'excluded': True}
     outcome, action, path = rules.task_path(cfg, props, LISTS)
+    if outcome is None and path.endswith('random split'):          # A/B branch: fine if any of its branches gives this task type
+        opts = [(a_, p_) for o_, a_, p_ in rules.task_options(cfg, props, LISTS) if o_ == 'task']
+        hit = next(((a_, p_) for a_, p_ in opts if rules.task_type_of(TEAM, wid, a_.get('fields', {}).get('subject')) == type_name), None)
+        if hit:
+            outcome, action, path = 'task', hit[0], hit[1]
     if outcome is None:
         return {'state': 'unknown', 'reason': f'branch could not be checked ({path})', 'label': 'NEEDS VERIFICATION'}
     if outcome == 'task':
@@ -521,6 +526,7 @@ NEW.sort(key=lambda x: x['company'])
 
 # ------------------------------------------------------------------ Question 2
 links = TEAM.get('links') or {}
+ROW_BY_ID_ALL = {r['id']: r for r in ROWS}
 LINK_ROWS = []
 for r in MAIN:
     st, label = 'ok', 'VERIFIED (records)'
@@ -548,12 +554,21 @@ for r in MAIN:
                       'workflow_id': r['flow'] if r['flow'] in M else None,
                       'companies': [{'id': c, 'name': cname(c)} for c in r['companies']], 'status': st, 'label': label, 'known': r.get('known')})
 SUB_ROWS = []
+_TP = {t['id']: (t.get('properties') or {}).get('hs_pipeline') for t in W('tickets.json', [])}
+_need = links.get('subtask_ticket_pipeline')                  # e.g. the Marketing Services pipeline
 for r in SUBS:
     bad = links.get('subtask_ticket_forbidden') and r['tickets']
-    SUB_ROWS.append({'task': r['id'], 'title': r['title'], 'parent': r['parent'], 'tickets': r['tickets'], 'status': 'linked to a ticket' if bad else 'ok'})
+    missing = links.get('subtask_ticket_required') and not [t for t in r['tickets'] if not _need or _TP.get(t) == str(_need)]
+    st = 'linked to a ticket' if bad else ('no ' + (links.get('subtask_ticket_label') or 'ticket') if missing else 'ok')
+    SUB_ROWS.append({'task': r['id'], 'title': r['title'], 'parent': r['parent'], 'tickets': r['tickets'], 'status': st})
     if bad:
         problem(2, 'subtask_ticket', f'Subtask "{r["title"]}" ({r["id"]}) is associated with ticket {", ".join(r["tickets"])}.', 'VERIFIED (records)', 'Confirmed',
                 None, None, r['id'], r['flow'], group='subtask_ticket')
+    if missing:
+        par = ROW_BY_ID_ALL.get(r['parent']) or {}
+        problem(2, 'subtask_no_ticket', f'Subtask "{r["title"]}" ({r["id"]}) is not associated with the {links.get("subtask_ticket_label") or "ticket"}.', 'VERIFIED (records)', 'Confirmed',
+                par.get('type'), (par.get('companies') or [None])[0], r['id'], r['flow'], f'"{r["title"]}" has no {links.get("subtask_ticket_label") or "ticket"}',
+                group=f'subtask_no_ticket:{r["title"]}')
 
 # ------------------------------------------------------------------ manual-enrollment checks (team-rules.md "manual_checks")
 # For workflows that are enrolled by hand nobody "should have" a task, so instead each enrollment is checked:
@@ -584,15 +599,17 @@ if MC:
                         r['type'], cid, r['id'], r['flow'], why + f' (needs: {f.get("description", "")})', group=f'wrong_workflow:{r["type"]}')
         cfg = M.get(r['flow'], {}).get('cfg') or {}
         if MC.get('owner') and cfg:
-            outcome, action, path = rules.task_path(cfg, props, LISTS)
-            if outcome == 'task':
-                kind, v = rules.owner_spec(action.get('fields', {}))
-                want = v if kind == 'static' else (props.get(v) if kind == 'property' else None)
-                if str(want or '') != str(r['owner'] or ''):
-                    problem(1, 'owner', f'Task "{r["title"]}" for {cname(cid)} went to {oname(r["owner"])}; the workflow settings give {oname(want)} ({path}).',
-                            'VERIFIED (config) + VERIFIED (records)', 'Potential Issue', r['type'], cid, r['id'], r['flow'],
-                            f'owner {oname(r["owner"])}, settings give {oname(want)}', group=f'owner:{r["type"]}')
-        sub = MC.get('subtasks')
+            opts = [(a_, p_) for o_, a_, p_ in rules.task_options(cfg, props, LISTS) if o_ == 'task']
+            wants = []
+            for a_, p_ in opts:                               # a random split (A/B branch) allows each of its owners
+                kind, v = rules.owner_spec(a_.get('fields', {}))
+                wants.append(str((v if kind == 'static' else (props.get(v) if kind == 'property' else None)) or ''))
+            if opts and str(r['owner'] or '') not in wants:
+                want_txt = ' or '.join(dict.fromkeys(oname(w) for w in wants)) + (' (random split)' if len(wants) > 1 else '')
+                problem(1, 'owner', f'Task "{r["title"]}" for {cname(cid)} went to {oname(r["owner"])}; the workflow settings give {want_txt} ({opts[0][1]}).',
+                        'VERIFIED (config) + VERIFIED (records)', 'Potential Issue', r['type'], cid, r['id'], r['flow'],
+                        f'owner {oname(r["owner"])}, settings give {want_txt}', group=f'owner:{r["type"]}')
+        sub = ((MC.get('subtasks') or {}).get('by_type') or {}).get(r['type']) or ((MC.get('subtasks') or {}) if 'required' in (MC.get('subtasks') or {}) else None)
         if sub:
             want = [rules.norm(t) for t in sub.get('required', [])] + [rules.norm(c['title']) for c in sub.get('conditional', [])
                                                                          if str(props.get(c['property']) or '') in [str(v) for v in c.get('values', [])]]
@@ -605,9 +622,10 @@ if MC:
                         r['type'], cid, r['id'], r['flow'], why, group=f'subtasks:{r["type"]}')
     days = int(MC.get('duplicate_days') or 0)
     if days:
-        pool = [x for x in MAIN + LOOK if x['type'] in MC_TYPES]
+        DUP_TYPES = set(MC.get('duplicate_types') or MC_TYPES)
+        pool = [x for x in MAIN + LOOK if x['type'] in DUP_TYPES]
         for r in MAIN:
-            if r['type'] not in MC_TYPES:
+            if r['type'] not in DUP_TYPES:
                 continue
             for cid in r['companies']:
                 prev = [x for x in pool if x['id'] != r['id'] and cid in x['companies'] and dt.timedelta(0) <= r['created'] - x['created'] <= dt.timedelta(days=days)
@@ -667,7 +685,11 @@ if MC:
         if TEAM.get('start_date') and local(P(pr['hs_createdate'])).date().isoformat() < TEAM['start_date']:
             continue                                      # made before the start date: never audited
         dgroups[(t['_flow'], pr['hs_createdate'][:13], pr.get('hubspot_owner_id') or '')].append(t)
+    _has_delay = {w: any(rules.delay_after(M[w]['cfg'], a_) for a_ in M[w]['cfg'].get('actions', []) if (a_.get('actionTypeId') or a_.get('type')) == '0-3')
+                  for w in M if M[w].get('cfg')}
     for (w, hour, owner), ts in dgroups.items():
+        if not _has_delay.get(w):
+            continue                                  # no delay after the task (any more): nothing to wait in
         when = min(P(t['properties']['hs_createdate']) for t in ts)
         same_run = {c for x in by_id.values() if x['flow'] == w and abs((x['created'] - when).total_seconds()) < 3 * 3600 for c in x['companies']}
         in_wait_then = {c for x in by_id.values() if x['flow'] == w and x['created'] < when - dt.timedelta(hours=3) for c in x['companies'][:1]
@@ -700,20 +722,40 @@ if MC:
     MANUAL['waiting'] = sorted(WAITING.values(), key=lambda e: (e['workflow'], e['wait_ends'], e['company']))
     MANUAL['deleted_unmatched'] = UNMATCHED
 
+    # The workflows' suppression list (team-rules.md "manual_checks.suppression_list"): companies the workflows add
+    # after the task. Listed with when they were added and their latest review task; left out of the coverage list.
+    SUPP = {}
+    sl = MC.get('suppression_list') or {}
+    if sl:
+        latest = {}
+        for x in sorted(MAIN + LOOK, key=lambda x: x['created']):
+            if x['type'] in set(sl.get('task_types') or MC_TYPES):
+                for c_ in x['companies']:
+                    latest[c_] = x
+        for m_ in W('suppression_list.json', []):
+            cid = str(m_.get('recordId'))
+            x = latest.get(cid)
+            SUPP[cid] = {'company_id': cid, 'company': cname(cid), 'added': fmt_dt(P(m_['membershipTimestamp'])) if m_.get('membershipTimestamp') else '',
+                         'workflow': wfname(x['flow']) if x else None, 'workflow_id': x['flow'] if x else None, 'task': x['id'] if x else None,
+                         'task_type': x['type'] if x else None, 'task_date': fmt_dt(x['created'])[:10] if x else None}
+        MANUAL['suppression'] = {'list_id': str(sl.get('list_id')), 'name': sl.get('name') or LIST_NAMES.get(str(sl.get('list_id'))),
+                                 'members': sorted(SUPP.values(), key=lambda e: (e['workflow'] or '~', e['company']))}
+
     cov = MC.get('coverage') or {}
     if cov.get('days'):
         since = NOW - dt.timedelta(days=int(cov['days']))
         last = {}
+        COV_TYPES = set(cov.get('task_types') or MC_TYPES)
         for x in MAIN + LOOK:
-            if x['type'] in MC_TYPES:
+            if x['type'] in COV_TYPES:
                 for cid in x['companies']:
                     last[cid] = max(last.get(cid, x['created']), x['created'])
         for cid, c in COMP.items():
             props = c.get('properties') or {}
             if rules.in_scope(props, TEAM) is False or rules.eval_branch(rules.simple_filters(cov.get('filters')), props) is not True:
                 continue
-            if (last.get(cid) and last[cid] >= since) or any(k[0] == cid for k in WAITING):
-                continue                                  # had a review task lately, or is still in a workflow's wait
+            if (last.get(cid) and last[cid] >= since) or any(k[0] == cid for k in WAITING) or cid in SUPP:
+                continue                                  # had a review task lately, is still in a workflow's wait, or is on the suppression list
             fits = [f.get('short') or wfname(w) for w, f in fit.items() if rules.eval_branch(rules.simple_filters(f['filters']), props) is True]
             fitw = ', '.join(fits) or 'none of the review workflows'
             when = f'last review task {fmt_dt(last[cid])[:10]}' if last.get(cid) else f'no review task in the last {cov["days"]} days'
@@ -770,7 +812,8 @@ def known_move(p):
         return None
     return m
 wait_cos = {cid: wid for wid, w in WAIT.items() for cid in w.get('company_ids', [])}
-wait_del = {d: wid for wid, w in WAIT.items() for d in w.get('deleted_on', [])}      # tasks deleted on these days are with an open question
+wait_del = {d: wid for wid, w in WAIT.items() for d in w.get('deleted_on', [])}
+wait_kind = {(k, str(x)): wid for wid, w in WAIT.items() for k in w.get('fold_kinds', []) for x in w.get('workflows', [])}   # e.g. queue question      # tasks deleted on these days are with an open question
 # tasks from a workflow outside the master rules file that an open question is about: listed with the question, not as new problems
 wait_src = {ALLF[str(x)]['name']: wid for wid, w in WAIT.items() for x in w.get('workflows', []) if str(x) in ALLF and str(x) not in M}
 keep = []
@@ -784,6 +827,8 @@ for p in PROBLEMS:
         FOLDED[('known', p['nr_issue'])].append(p)
     elif p['kind'] == 'unknown_source' and p.get('source') in wait_src:
         FOLDED[('wait', wait_src[p['source']])].append(p)
+    elif (p['kind'], str(p.get('workflow'))) in wait_kind:
+        FOLDED[('wait', wait_kind[(p['kind'], str(p.get('workflow')))])].append(p)
     elif p['kind'] == 'deleted' and p.get('deleted_on') in wait_del:
         FOLDED[('wait', wait_del[p['deleted_on']])].append(p)
     elif p.get('company_id') in wait_cos:
@@ -834,6 +879,9 @@ def headline(g, ps):
         return f'{n} facilit{"y" if n == 1 else "ies"} got "{p["type"]}" but should not have ({p["reason"]}).'
     if k == 'link':
         return f'{n} main task{"s" if n > 1 else ""} from {p["source"]}: {p["reason"]}.'
+    if k == 'subtask_no_ticket':
+        t_ = re.sub(r'^"(.*)" has no .*$', r'\1', p.get('reason') or '')
+        return f'{n} "{t_}" subtask{"s" if n > 1 else ""} not associated with the {(TEAM.get("links") or {}).get("subtask_ticket_label") or "ticket"} ({p.get("source")}{" and others" if len({x.get("source") for x in ps}) > 1 else ""}).'
     if k == 'coverage':
         d = (MC.get('coverage') or {}).get('days')
         if p.get('fits_any'):
@@ -899,6 +947,9 @@ for wid_, w in WAIT.items():
         item['found'] = item.get('found', []) + [{'type': (ROW_BY_ID.get(p.get('task_id')) or {}).get('title') or p.get('type'), 'company_id': p.get('company_id'), 'company': p.get('company'),
                                                   'task': p.get('task_id'), 'reason': f'made by {p.get("source")}'} for p in fp]
         item['summary'] = '; '.join(f'{n} task(s) from {src}' for src, n in collections.Counter(p.get('source') for p in fp).most_common())
+    elif fp and all(p['kind'] in w.get('fold_kinds', []) for p in fp):
+        item['found'] = item.get('found', []) + [{'type': p.get('type'), 'company_id': p.get('company_id'), 'company': p.get('company'), 'task': p.get('task_id'), 'reason': p.get('reason') or p['kind']} for p in fp]
+        item['summary'] = '; '.join(f'{n} task(s) from {src}' for src, n in collections.Counter(p.get('source') for p in fp).most_common()) + ' (' + ', '.join(sorted({p['kind'].replace('_', ' ') for p in fp})) + ')'
     elif fp and all(p['kind'] == 'deleted' for p in fp):
         item['found'] = item.get('found', []) + [{'type': p.get('type'), 'company_id': None, 'company': None, 'task': p.get('task_id'), 'reason': p['reason']} for p in fp]
         item['summary'] = f'{len(fp)} review task(s) deleted: ' + '; '.join(f'{n} from {src}' for src, n in collections.Counter(p.get('source') for p in fp).most_common()) \
@@ -1137,7 +1188,7 @@ if TOP:
     print('\n**Top problems**')
     for i, t in enumerate(TOP, 1):
         print(f'{i}. {t["text"]} [{t["label"]}]')
-if MC and MANUAL.get('waiting') is not None:
+if MC and MANUAL.get('waiting'):
     wc = collections.Counter((e['workflow'], e['task_status'] == 'deleted') for e in MANUAL['waiting'])
     nf = len({e['company_id'] for e in MANUAL['waiting']})
     print(f'\n**In the 45-day wait** ({nf} facilities, {len(MANUAL["waiting"])} enrollments, worked out from the tasks): ' + '; '.join(

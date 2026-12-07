@@ -310,15 +310,16 @@ def cmd_update(A):
     for w in A.ids:
         if w not in cfgs:
             sys.exit(f'STOP: workflow {w} is not in {A.work}.')
+    purposes = json.load(open(A.purposes)) if getattr(A, 'purposes', None) else {}     # optional new one-line purposes
     machine, rows = [], []
     for w, e in M.items():
         cfg = trim(cfgs[w]) if w in A.ids else e['cfg']
         machine.append((w, cfg))
-        rows.append(row(cfg, T, e['row'].get('Purpose', ''), e['row'].get('Notes', '')))
+        rows.append(row(cfg, T, purposes.get(w) or e['row'].get('Purpose', ''), e['row'].get('Notes', '')))
     for w in A.ids:
         if w not in M:
             machine.append((w, trim(cfgs[w])))
-            rows.append(row(trim(cfgs[w]), T, '', 'Added after the first build.'))
+            rows.append(row(trim(cfgs[w]), T, purposes.get(w, ''), 'Added after the first build.'))
     readme = list(readme)
     readme.append(('Change log', f'{dt.date.today().isoformat()}: updated {", ".join(A.ids)}. {A.reason}'))
     write_workbook(path, T, rows, machine, readme)
@@ -375,6 +376,7 @@ if __name__ == '__main__':
     u.add_argument('--work', required=True)
     u.add_argument('--ids', nargs='+', required=True)
     u.add_argument('--reason', required=True)
+    u.add_argument('--purposes')
     r = sp.add_parser('remove')
     r.add_argument('--team', required=True)
     r.add_argument('--work', required=True)

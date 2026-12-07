@@ -502,5 +502,37 @@ def task_path(cfg, props, lists=None):
             path.append(f'= {cur}' if nxt else 'any other value')
             aid = nxt or (a.get('defaultBranch') or {}).get('nextActionId')
             continue
+        if k == 'AB_TEST_BRANCH':                       # random split: no single path; see task_options
+            return None, None, ' > '.join(path + ['random split'])
         aid = a.get('connection', {}).get('nextActionId')
     return 'end', None, ' > '.join(path)
+
+
+def task_options(cfg, props, lists=None):
+    """Like task_path, but a random split (A/B branch) is followed down every one of its branches.
+    Returns a list of (outcome, action, path): one entry when there is no random split on the record's path."""
+    o, act, path = task_path(cfg, props, lists)
+    if o is not None or not path.endswith('random split'):
+        return [(o, act, path)]
+    acts = {a['actionId']: a for a in cfg.get('actions', [])}
+    seen, aid = set(), cfg.get('startActionId')
+    while aid and aid in acts and aid not in seen:          # walk the record's path again to reach the split
+        seen.add(aid)
+        a = acts[aid]
+        k = a.get('actionTypeId') or a.get('type')
+        if k == 'AB_TEST_BRANCH':
+            out, base = [], path[:-len('random split')]
+            for i, br in enumerate(a.get('testBranches', []), 1):
+                o2, act2, p2 = task_path(dict(cfg, startActionId=br.get('connection', {}).get('nextActionId')), props, lists)
+                out.append((o2, act2, f'{base}random split {i}' + (f' > {p2}' if p2 else '')))
+            return out
+        if k == 'STATIC_BRANCH':
+            cur = str(props.get(a.get('inputValue', {}).get('propertyName')) or '')
+            aid = next((b.get('connection', {}).get('nextActionId') for b in a.get('staticBranches', []) if str(b.get('branchValue')) == cur), None) \
+                or (a.get('defaultBranch') or {}).get('nextActionId')
+        elif k == 'LIST_BRANCH':
+            aid = next((b.get('connection', {}).get('nextActionId') for b in a.get('listBranches', []) if eval_branch(b.get('filterBranch'), props, lists)), None) \
+                or (a.get('defaultBranch') or {}).get('nextActionId')
+        else:
+            aid = a.get('connection', {}).get('nextActionId')
+    return [(None, None, path)]
