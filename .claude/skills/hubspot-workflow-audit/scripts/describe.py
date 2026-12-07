@@ -176,7 +176,10 @@ def assoc_text(f):
         if x['value']['type'] == 'ENROLLED_OBJECT':
             out.append(f'{tgt} = enrolled record')
         else:
-            out.append(f"{tgt} = from enrolled record's associations")
+            src = x['value'].get('sourceSpec') or {}
+            lab = ASSOC.get(src.get('associationTypeId'), '') if src.get('associationCategory') == 'USER_DEFINED' else ''
+            lab = lab.split(', ', 1)[1] if ', label ' in lab else (f'label type {src.get("associationTypeId")}' if src.get('associationCategory') == 'USER_DEFINED' else '')
+            out.append(f"{tgt} = from enrolled record's associations" + (f' with {lab} only' if lab else ''))
     return ', '.join(out) or 'none'
 
 

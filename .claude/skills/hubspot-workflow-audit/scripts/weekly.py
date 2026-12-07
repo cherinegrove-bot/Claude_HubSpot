@@ -997,7 +997,7 @@ for wid, e in sorted(M.items(), key=lambda x: wfname(x[0]).lower()):
         what = 'only the revision number changed (no change found in the compared settings)' if only_rev else ', '.join(d['column'] for d in diffs) + ' changed'
         known = f' Change, not yet confirmed (first seen {pend["first_seen"]}; {pend["status"]}).' if pend else ' Change, not yet confirmed.'
         problem(3, 'changed', f'{wfname(wid)}: {what}.{known}', 'VERIFIED (config)', 'Needs Verification', workflow=wid, group=f'changed:{wid}',
-                extra={'pending': bool(pend), 'at': local(P(live['updatedAt'])).date().isoformat() if live.get('updatedAt') else None,
+                extra={'pending': bool(pend), 'revision': str(live.get('revisionId') or ''), 'at': local(P(live['updatedAt'])).date().isoformat() if live.get('updatedAt') else None,
                        'reason': ', '.join(d['column'] for d in diffs) + ' differ from the master rules file'})
     if rule2:
         problem(3, 'rule2', f'{wfname(wid)} {rule2}.', 'VERIFIED (config)', 'Confirmed', workflow=wid, group=f'rule2:{wid}')
@@ -1421,7 +1421,8 @@ def log_add(p, status, why_extra=None):
     if not LOG_START or not d or d < LOG_START:
         return
     tix = (r.get('tickets') or [None])[0] or p.get('ticket')
-    key = re.sub(r'[^A-Za-z0-9_-]', '-', f'{p["kind"]}-{p.get("task_id") or tix or p.get("company_id") or p.get("workflow") or "x"}-{p.get("type") or ""}')[:150]
+    key = re.sub(r'[^A-Za-z0-9_-]', '-', f'{p["kind"]}-{p.get("task_id") or tix or p.get("company_id") or p.get("workflow") or "x"}-{p.get("type") or ""}'
+                 + (f'-rev{p["revision"]}' if p.get('revision') else ''))[:150]      # a later change to the same workflow is a new row
     why = ' '.join(x for x in [WHY.get(p['kind'], ''), (p.get('reason') or '') and f'Found: {p["reason"]}.', why_extra or ''] if x).strip()
     ERROR_LOG.append({'id': key, 'date': d, 'found': LAST.isoformat(), 'week': f'{FIRST.isoformat()} to {LAST.isoformat()}',
                       'question': p.get('q'), 'kind': p['kind'], 'type': p.get('type') or '', 'facility': cname(p.get('company_id') or (facility_of(tix) if tix else None)) if (p.get('company_id') or (tix and facility_of(tix))) else '',
