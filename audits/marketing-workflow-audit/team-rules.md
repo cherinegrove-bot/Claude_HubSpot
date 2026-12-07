@@ -3,7 +3,7 @@
 This file and `Marketing_Master_Rules.xlsx` hold everything specific to Marketing Services. The skill
 (`.claude/skills/hubspot-workflow-audit/SKILL.md`) is general and reads them with `--team marketing`.
 
-- **Last updated:** 2026-12-07
+- **Last updated:** 2026-12-07 (due dates)
 - **Edited by:** WLS (Cherine's team). Change this file only when a rule or decision changes.
 
 ## Basics
@@ -42,6 +42,7 @@ Decided by Cherine on 2026-11-11. Each enrolled company is checked instead of "w
 7. **Right owner.** The task's owner is the one the workflow's branches give for the company's Marketing Portfolio Manager. Since 2026-12-04, "Not Assigned" or any other value goes to a random split, so **Brock Hegr or Sarah Schlosberg** is right for those. Google Ads always goes to Mohammad Abudahab.
 8. **Right subtasks.**
    - **Reviews:** Google Business Profile, Website Health & Optimization, Website Performance (GA4 & Search Console) and HubSpot Marketing Card, plus Sparefoot (if active) only when SpareFoot (Y/N) = Yes.
+   - **Due dates (reviews)** (Cherine, 2026-12-07): each subtask is due **45 business days** after it's created, and the main task **50 business days**, so the main task is due after all its subtasks. A main task due before any of its subtasks, or a subtask not due 45 business days after creation, is reported. Subtask due dates aren't in the settings the API returns, so this is checked from the task records (business days = Monday to Friday, as HubSpot counts them).
    - **Google Ads (PPC):** exactly these 11 (Cherine, 2026-12-07): Account active; conversion tracking set up correctly · Facility-specific ad groups · Search terms reviewed · Ad copy / assets current · Search — Conversion Rate ≥ 15% · Search & PMAX — Cost per Conversion ≤ $35 · Search — Click-Through Rate ≥ 7.5% · Performance Max — Cost per Conversion < $35 · Had a purchase, OR more than 4 calls, in the last month · CAC under 2.5× the average rental rate · Meta / other paid (if run).
 9. **Not enrolled twice.** No company gets a review task within 45 days of another review task from any of the three review workflows (Google Ads isn't counted).
 10. **Deleted tasks.** Review tasks and subtasks from the three workflows deleted during the window are listed (count, workflow, owner, when). HubSpot doesn't say who deleted them.
@@ -67,7 +68,7 @@ The three workflows create the same task title. Each workflow counts as its own 
 | 3 | At Risk review | 1892165928 | Manual enrollment (the 5th) | Same as above |
 | 4 | Google Ads (PPC) check | 1892197744 | Manual enrollment | Mohammad Abudahab |
 
-- **Review task:** "Marketing Performance Review", due 40 business days after creation at 08:00 (45 until 2026-12-04), in queue 13519272.
+- **Review task:** "Marketing Performance Review", due 50 business days after creation at 08:00 (since 2026-12-07; 40 from 2026-12-04, 45 before), in queue 13519272. Its subtasks are due 45 business days after creation, so the main task is due last.
 - **Google Ads task:** "Marketing Performance Review Checklist - Google Ads (PPC) Check", due 20 business days after creation at 08:00, no queue (W-2), with 11 checklist subtasks (rule 8).
 - **Subtasks seen in the records** (not in the workflow settings the API returns): Google Business Profile, Website Health & Optimization, Website Performance (GA4 & Search Console), HubSpot Marketing Card, Sparefoot (if active).
 
@@ -76,6 +77,7 @@ The three workflows create the same task title. Each workflow counts as its own 
 - **Manual enrollment** is planned (Cherine, 2026-11-10). Only created tasks are checked (rule 1).
 - **Company scope:** Live only (Cherine, 2026-11-10). PPC Enrolled is not part of the scope.
 - **Ticket association:** main tasks need both the company and its Marketing ticket (Cherine, 2026-11-10). Subtasks need the Marketing ticket too (Cherine, 2026-12-07; rule 4).
+- **Due dates changed on 2026-12-07** (Cherine, 2026-12-07): the main review task is now due 50 business days after creation (was 40) in all three review workflows, so it's due after its subtasks (45). Planned; the master rules file was updated that day.
 - **Task types:** one per workflow (Cherine, 2026-11-10).
 - **demo Facility** (44541671248) is left out, as for CS Ops (Cherine, 2026-11-10).
 - **Wrong company** (Question 2):
@@ -407,7 +409,9 @@ The scripts read this block. Keep it in step with the text above.
                 "true"
               ]
             }
-          ]
+          ],
+          "subtask_due_business_days": 45,
+          "main_due_after_subtasks": true
         },
         "Improving review": {
           "required": [
@@ -424,7 +428,9 @@ The scripts read this block. Keep it in step with the text above.
                 "true"
               ]
             }
-          ]
+          ],
+          "subtask_due_business_days": 45,
+          "main_due_after_subtasks": true
         },
         "At Risk review": {
           "required": [
@@ -441,7 +447,9 @@ The scripts read this block. Keep it in step with the text above.
                 "true"
               ]
             }
-          ]
+          ],
+          "subtask_due_business_days": 45,
+          "main_due_after_subtasks": true
         },
         "Google Ads (PPC) check": {
           "required": [

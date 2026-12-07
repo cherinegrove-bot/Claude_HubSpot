@@ -293,6 +293,15 @@ def norm(s):
     return re.sub(r'\s+', ' ', (s or '').strip()).lower()
 
 
+def add_business_days(d, n):
+    """The date n working days (Monday to Friday) after d, as HubSpot counts a task due date set in business days."""
+    while n > 0:
+        d += dt.timedelta(days=1)
+        if d.weekday() < 5:
+            n -= 1
+    return d
+
+
 def parse_date(s):
     return dt.datetime.fromisoformat(s.replace('Z', '+00:00')) if s else None
 

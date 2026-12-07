@@ -613,7 +613,23 @@ if MC:
         if sub:
             want = [rules.norm(t) for t in sub.get('required', [])] + [rules.norm(c['title']) for c in sub.get('conditional', [])
                                                                          if str(props.get(c['property']) or '') in [str(v) for v in c.get('values', [])]]
-            have = [rules.norm(x['title']) for x in SUBS if x['parent'] == r['id']]
+            kids = [x for x in SUBS if x['parent'] == r['id']]
+            have = [rules.norm(x['title']) for x in kids]
+            # due dates: the main task is due after all its subtasks; subtasks due N business days after creation
+            if sub.get('main_due_after_subtasks') and r['due']:
+                late = [x for x in kids if x['due'] and local(x['due']).date() > local(r['due']).date()]
+                if late:
+                    problem(1, 'due_order', f'Task "{r["title"]}" for {cname(cid)} is due {fmt_dt(r["due"])[:10]}, before {len(late)} of its subtasks (latest {fmt_dt(max(x["due"] for x in late))[:10]}).',
+                            'VERIFIED (records)', 'Potential Issue', r['type'], cid, r['id'], r['flow'],
+                            f'main task due {fmt_dt(r["due"])[:10]}, {len(late)} subtask(s) due later', group=f'due_order:{r["type"]}')
+            if sub.get('subtask_due_business_days'):
+                n_ = int(sub['subtask_due_business_days'])
+                off = [x for x in kids if x['due'] and local(x['due']).date() != rules.add_business_days(local(x['created']).date(), n_)]
+                if off:
+                    x = off[0]
+                    problem(1, 'subtask_due', f'{len(off)} subtask(s) of "{r["title"]}" for {cname(cid)} are not due {n_} business days after creation (e.g. "{x["title"]}" due {fmt_dt(x["due"])[:10]}, expected {rules.add_business_days(local(x["created"]).date(), n_)}).',
+                            'VERIFIED (records)', 'Potential Issue', r['type'], cid, r['id'], r['flow'],
+                            f'{len(off)} subtask(s) not due {n_} business days after creation', group=f'subtask_due:{r["type"]}')
             miss = [t for t in want if t not in have]
             extra = [t for t in have if t not in want]
             if miss or extra:
@@ -879,6 +895,10 @@ def headline(g, ps):
         return f'{n} facilit{"y" if n == 1 else "ies"} got "{p["type"]}" but should not have ({p["reason"]}).'
     if k == 'link':
         return f'{n} main task{"s" if n > 1 else ""} from {p["source"]}: {p["reason"]}.'
+    if k == 'due_order':
+        return f'{n} "{p["type"]}" task{"s" if n > 1 else ""} due before some of their subtasks (the main task should be due last).'
+    if k == 'subtask_due':
+        return f'{n} "{p["type"]}" task{"s" if n > 1 else ""} with subtasks not due on the expected day.'
     if k == 'subtask_no_ticket':
         t_ = re.sub(r'^"(.*)" has no .*$', r'\1', p.get('reason') or '')
         return f'{n} "{t_}" subtask{"s" if n > 1 else ""} not associated with the {(TEAM.get("links") or {}).get("subtask_ticket_label") or "ticket"} ({p.get("source")}{" and others" if len({x.get("source") for x in ps}) > 1 else ""}).'
