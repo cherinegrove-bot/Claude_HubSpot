@@ -812,6 +812,24 @@ for wid, e in sorted(M.items(), key=lambda x: wfname(x[0]).lower()):
     if rule2:
         problem(3, 'rule2', f'{wfname(wid)} {rule2}.', 'VERIFIED (config)', 'Confirmed', workflow=wid, group=f'rule2:{wid}')
 
+# ------------------------------------------------------------------ rules judged as they were when the task was made
+# team-rules.md "rule_dates": {"<problem kind>" or "<problem kind>:<task type>": "YYYY-MM-DD"}: a problem of that kind
+# about a task made before the date is shown under "Made under earlier settings", not as a problem.
+EARLIER = collections.Counter()
+_rd = TEAM.get('rule_dates') or {}
+if _rd:
+    _made = {r['id']: local(r['created']).date().isoformat() for r in ROWS}
+    keep_ = []
+    for p in PROBLEMS:
+        since_ = _rd.get(f"{p['kind']}:{p.get('type')}") or _rd.get(p['kind'])
+        made_ = _made.get(p.get('task_id'))
+        if since_ and made_ and made_ < since_:
+            EARLIER[(p['kind'], p.get('type') or '', since_, made_, re.sub(r'^"(.*)" has no .*$', r'\1', p.get('reason') or '') if p['kind'] == 'subtask_no_ticket' else (p.get('reason') or ''))] += 1
+        else:
+            keep_.append(p)
+    PROBLEMS[:] = keep_
+EARLIER_ROWS = [{'kind': k, 'type': t, 'rule_from': f, 'made': m, 'detail': d, 'count': n} for (k, t, f, m, d), n in sorted(EARLIER.items())]
+
 # ------------------------------------------------------------------ known issues and open decisions: one line each, not one problem per task
 FOLDED = collections.defaultdict(list)
 known_moves = {m['queue']: m for m in TEAM.get('known_queue_moves', [])}
@@ -1180,7 +1198,7 @@ RESULT = {
     'period': PERIOD, 'window': [FIRST.isoformat(), LAST.isoformat()], 'report_day': rules.report_day(TEAM, LAST).isoformat(), 'time_zone': ACCT.get('timeZone'),
     'fetched_at': fmt_dt(NOW), 'start_date': TEAM.get('start_date'),
     'excluded_companies': [{'id': k, 'name': v.get('name'), 'reason': v.get('reason')} for k, v in EXCLUDED.items()],
-    'excluded_tasks': EXCLUDED_TASKS, 'manual_tasks_not_checked': len(MANUAL_TASKS),
+    'excluded_tasks': EXCLUDED_TASKS, 'earlier_settings': EARLIER_ROWS, 'manual_tasks_not_checked': len(MANUAL_TASKS),
     'counts': {'facilities_in_scope': in_scope_count, 'main_tasks': len(MAIN), 'subtasks': len(SUBS), 'workflows': len(M),
                'q1': q_counts[1], 'q2': q_counts[2], 'q3': q_counts[3]},
     'top': TOP, 'types': TYPE_RESULTS, 'new_facilities': NEW, 'links': LINK_ROWS, 'subtasks': SUB_ROWS, 'changes': CHANGES,
@@ -1215,6 +1233,13 @@ if MC and MANUAL.get('waiting'):
         f'{wf}: {n}' + (' (task deleted)' if dl else '') for (wf, dl), n in sorted(wc.items())) +
         f'. Fit a review workflow but didn\'t get the task: {sum(1 for c in MANUAL["coverage"] if c.get("fits_any"))}' +
         (f'. Not matched: {sum(u["tasks"] for u in MANUAL["deleted_unmatched"])} deleted task(s).' if MANUAL.get('deleted_unmatched') else '.'))
+if EARLIER_ROWS:
+    _g = collections.Counter()
+    for e in EARLIER_ROWS:
+        _g[(e['kind'], e['type'], e['made'], e['rule_from'])] += e['count']
+    _kn = {'subtask_no_ticket': 'subtasks not linked to the ticket', 'subtasks': 'tasks with a different subtask set'}
+    print('\n**Made under earlier settings** (judged by the rules in force when the task was made, not counted): ' + '; '.join(
+        f'{n} {_kn.get(k, k.replace("_", " "))}' + (f' ({t})' if t else '') + f', made {m}, rule from {f}' for (k, t, m, f), n in sorted(_g.items())))
 print('\n**Known issues** (reported once)')
 for k in known:
     print(f'- {k["id"]}: {k["text"]}' + (f' This week: {k["this_week"]}' if k.get('this_week') else ''))

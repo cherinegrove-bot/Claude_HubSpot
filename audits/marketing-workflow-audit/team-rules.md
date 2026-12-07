@@ -85,6 +85,10 @@ The three workflows create the same task title. Each workflow counts as its own 
   - A main task with **more than one company** is flagged, VERIFIED (records).
   - A main task linked to a company that **isn't Live** is flagged, INFERENCE.
 
+- **Rules are judged as they were when the task was made** (Cherine, 2026-12-07). A task made before a rule applied is shown under "Made under earlier settings" on the page, not as a problem (setting `rule_dates`):
+  - Subtasks must be linked to the Marketing ticket (rule 4): from **2026-12-04**, the day the workflows were changed. Before that the rule was that they must not be linked.
+  - Google Ads' 11 checklist subtasks (rule 8): from **2026-12-04**. Google Ads tasks made on 5 November had a 12th subtask, "PPC budget in line with suggested budget — recommend if not".
+
 ## Waiting on Cherine
 
 Report these once per run, in their own section, not as new problems every week.
@@ -519,6 +523,10 @@ The scripts read this block. Keep it in step with the text above.
     "At Risk Monthly Performance Reviews | Marketing Services (UPDATED)": [
       "1892165928"
     ]
+  },
+  "rule_dates": {
+    "subtask_no_ticket": "2026-12-04",
+    "subtasks:Google Ads (PPC) check": "2026-12-04"
   }
 }
 ```
