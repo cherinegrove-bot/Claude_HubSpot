@@ -3,7 +3,7 @@
 This file and `Transitions_Master_Rules.xlsx` hold everything specific to Transitions. The skill
 (`.claude/skills/hubspot-workflow-audit/SKILL.md`) is general and reads them with `--team transitions`.
 
-- **Last updated:** 2026-12-07
+- **Last updated:** 2026-12-14
 - **Edited by:** WLS (Cherine's team). Change this file only when a rule or decision changes.
 - **Based on:** the Transitions full map audit, v3 (`WLS_Transitions_Workflow_Audit_v3.xlsx`, 2026-10-06).
 
@@ -124,7 +124,7 @@ None right now.
 
 ## Changes not yet confirmed
 
-None. The edits of 2026-11-30 to 2026-12-02 to all 8 workflows (Closed Won owner now Ilse Modene; all tasks copy all contacts, except Final Sign-Off "Subtask - Aseel"; Mike's Final Sign-Off task gets the company) were made by Cherine and confirmed in the weekly error log on 2026-12-04; the master rules file was updated on 2026-12-07. The Pre-Launch Setup edits of 2026-10-23 to 2026-11-19 (revision 72 -> 79: the step 2 task for Hunter Stoner added, then renamed and given the queue and associations) were planned (Cherine, 2026-11-19, W-8); the master rules file was updated the same day. The Closed Won edit of 2026-10-08 (revision 13 -> 14, it no longer copies the deal's companies onto the ticket) was planned (Cherine, 2026-10-20, W-4); the master rules file was updated the same day.
+None. The Final Sign-Off edit of 2026-12-11 08:13 EST (revision 72 -> 73: "Subtask - Aseel" now copies all contacts) was recorded as the agreed setting by Cherine on 2026-12-14. The HubSpot audit log shows it under Cherine's user, but she did not make it herself; who or what made it (and who added contacts to 8 existing Final Sign-Off tasks at 12:58 PM EST that day) is still being checked. The edits of 2026-11-30 to 2026-12-02 to all 8 workflows (Closed Won owner now Ilse Modene; all tasks copy all contacts, except Final Sign-Off "Subtask - Aseel"; Mike's Final Sign-Off task gets the company) were made by Cherine and confirmed in the weekly error log on 2026-12-04; the master rules file was updated on 2026-12-07. The Pre-Launch Setup edits of 2026-10-23 to 2026-11-19 (revision 72 -> 79: the step 2 task for Hunter Stoner added, then renamed and given the queue and associations) were planned (Cherine, 2026-11-19, W-8); the master rules file was updated the same day. The Closed Won edit of 2026-10-08 (revision 13 -> 14, it no longer copies the deal's companies onto the ticket) was planned (Cherine, 2026-10-20, W-4); the master rules file was updated the same day.
 
 ## Known issues
 
@@ -132,7 +132,7 @@ Report each once, as a known issue, with this week's count where it applies.
 
 - **F-05 (fixed 2026-12-02):** "Transition | FINAL SIGN-OFF | Subtask - Mike" (Final Sign Off) was set up without a company association, so it never had a company. Cherine added the company association on 2026-12-02 (revision 72, VERIFIED (config); confirmed in the error log on 2026-12-04). Mike tasks created on or before 2026-12-02 without a company stay under F-05 (setting `task_match`); any later one is a problem.
 - **F-09 (fixed 2026-11-30 for new tickets):** new tickets were created owned by Elizabeth Airey (owner 81929768), a deactivated user, and every "Ticket Owner/PM" task follows the ticket owner. On 22 Oct 2026 the Kickoff task for SSU Storage - Shenandoah (ticket 49916242185) was created, assigned to her, then deleted (VERIFIED (screenshot) of the workflow action log, 2026-10-30; setting `deleted_tasks`). On 2026-11-30 Cherine changed the Closed Won workflow so new tickets are owned by Ilse Modene (revision 15, VERIFIED (config)). Tickets created before that may still be owned by Elizabeth Airey until someone changes the owner.
-- **F-10 (mostly fixed 2026-12-02):** tasks copied only ticket contacts with the "Transition" label, but the Closed Won workflow adds contacts without a label, so tasks got no contact (VERIFIED (records), 2026-11-30: 3 of 190 main tasks from 6 to 25 Nov had a contact). On 2026-12-02 Cherine changed every task action to copy all the ticket's contacts, and added contacts to the Launch Readiness and Pre-Launch tasks that had none (VERIFIED (config)). One action still copies only "Transition"-labelled contacts: Final Sign-Off "Subtask - Aseel". Waiting on Cherine: is that on purpose?
+- **F-10 (fixed 2026-12-11):** tasks copied only ticket contacts with the "Transition" label, but the Closed Won workflow adds contacts without a label, so tasks got no contact (VERIFIED (records), 2026-12-14: 657 of the 670 main tasks created before 2026-12-02 have none of their ticket's contacts; every missing contact existed before the task, so it was the label setting, not timing). Fixed on 2026-12-02 for all task actions but Final Sign-Off "Subtask - Aseel", and for that one on 2026-12-11 (revision 73). Since then every task action copies all the ticket's contacts, and every main task created since the fix has them all (VERIFIED (records), 2026-12-14). Not fixed by the workflow change: tasks created before it (80 still open on 2026-12-14), and checklist items, which never get contacts.
 - **F-16:** until 2026-11-19, the Pre-Launch Setup step 2 task (Hunter Stoner) had the same title as the main task, "Transition \| PRE LAUNCH SET UP \| Subtask", so every ticket entering Pre-Launch Setup got that title twice and the audit reported duplicates (rule 4). Cherine renamed it to "... \| Subtask - Hunter" on 2026-11-19 (W-8). Duplicates of that title created on or before 2026-11-19 are reported here once with the week's count, not as problems; any after that date are reported as problems again (settings `duplicate_titles`, `duplicates_on_or_before`). A ticket with that title twice from on or before 2026-11-19 counts as having the Hunter task, so it isn't reported as partial (setting `renamed_task_titles`). Extended on 2026-11-20 (Cherine, from the 20 Nov weekly report): F-16 also covers no queue and no company on the old step 2 tasks, meaning Pre-Launch Setup tasks with the old title, owned by Hunter Stoner (owner 80038421) and created on or before 2026-11-19 (setting `task_match`). The step 1 main task has the same title but another owner, so it is still checked. The 9 step 2 tasks from 6 to 12 Nov were reported as problems in the 13 Nov report; a re-run of that week would now show them under F-16.
 - **F-12:** the Transition Complete check is created after the ticket reaches Transition Completed, which is a closed stage, due the same day.
 
@@ -341,7 +341,7 @@ The scripts read this block. Keep it in step with the text above.
     },
     {
       "id": "F-10",
-      "text": "Since 2026-12-02 every task copies all the ticket's contacts, except Final Sign-Off \"Subtask - Aseel\", which still copies only contacts with the \"Transition\" label, so it usually gets no contact. Before 2026-12-02 almost no tasks got a contact."
+      "text": "Fixed: since 2026-12-11 every task copies all the ticket's contacts (Aseel's Final Sign-Off task last, on 2026-12-11). Tasks created before 2026-12-02 mostly have no contacts; checklist items never get contacts."
     },
     {
       "id": "F-12",
