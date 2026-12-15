@@ -261,9 +261,9 @@ if (createWf.enrollment === 'MANUAL') {
   addError({ severity: 'Workflow', category: 'Workflow set-up', ticket: createWf.name, ticket_url: createWf.url,
     problem: 'Companies only get a ticket when someone enrolls them by hand, so a new Onboarding company gets no ticket on its own.',
     fix: 'Add an enrollment trigger, e.g. Status is Onboarding or Live, with re-enrollment on Status.' });
-  addError({ severity: 'Workflow', category: 'Workflow set-up', ticket: createWf.name, ticket_url: createWf.url,
-    problem: 'When several companies of one group are enrolled at the same moment, none finds a sibling\'s ticket, so each creates its own. This is what made the duplicate tickets.',
-    fix: 'Enroll one company per group first, or add a random delay before "Has CE ticket", then link the rest.' });
+  addError({ severity: 'Workflow', category: 'Workflow logic', ticket: createWf.name, ticket_url: createWf.url,
+    problem: 'The step that links a company to its group\'s existing ticket runs first, before the 7-day wait. If a second company in the group is enrolled before the first one\'s ticket exists (up to 7 days later), it is never linked, so after its own 7-day wait "Has CE ticket" says no and it creates a duplicate.',
+    fix: 'Move the "link to the group\'s ticket" step to after the 7-day wait, just before "Has CE ticket".' });
 }
 for (const w of [firstMoveWf, moveWf]) {
   if (w.enabled === false) addError({ severity: 'Workflow', category: 'Workflow off', ticket: w.name, ticket_url: w.url,
