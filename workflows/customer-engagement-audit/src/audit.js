@@ -288,6 +288,9 @@ async function main() {
     const row = {
       organization: u.name,
       type: u.isGroup ? 'Facility Group' : 'Single Company',
+      segment: active.some((m) => m.status === 'Yes') ? 'Live' : 'Onboarding',
+      live_companies: active.filter((m) => m.status === 'Yes').length,
+      onboarding_companies: active.filter((m) => m.status === 'No').length,
       active_companies: active.length,
       companies: active.map((m) => `${m.name} [${STATUS_LABELS[m.status]}${m.goLive ? ` ${m.goLive}` : ''}]`).join('; '),
       expected_stage: exp.stage ? exp.stage.label : '(unknown)',
@@ -315,7 +318,7 @@ async function main() {
   // 6. Write outputs
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const orgCols = [
-    'organization', 'type', 'result', 'issues', 'expected_stage', 'actual_stages', 'open_ticket_count',
+    'organization', 'type', 'segment', 'result', 'issues', 'expected_stage', 'actual_stages', 'open_ticket_count',
     'expected_basis', 'days_since_go_live', 'ticket_golive_dates', 'ticket_group_ids', 'notes',
     'active_companies', 'companies', 'ticket_ids', 'company_urls', 'ticket_urls',
   ];

@@ -76,3 +76,15 @@ Constants are at the top of `src/audit.js`:
 - Company: `live` (Status: Yes = Live, No = Onboarding), `go_live_date`
   (Actual Go Live Date), `association` (Facility Group Name)
 - Ticket: `facility_group_id`, `account_golive_date`
+
+## Dashboard
+
+`src/build-dashboard-data.js` turns `results.json` into the JSON files the
+"Customer Engagement ticket audit" dashboard reads: expected vs actual tickets
+per stage for Live and Onboarding, risk items, and every organization.
+
+```bash
+node src/build-dashboard-data.js audit-output dashboard-data
+```
+
+Upload the new files to the dashboard's sources to refresh it.
