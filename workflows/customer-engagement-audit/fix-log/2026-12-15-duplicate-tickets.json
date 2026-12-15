@@ -1,0 +1,200 @@
+[
+ {
+  "group": "Creekside Storage",
+  "dup": "52876415669",
+  "dup_name": "Athens Lock Storage (Danielsville) (CE)",
+  "keep": "52894737221",
+  "keep_name": "Creekside Storage - Station (CE)",
+  "companies": [
+   "59091558178"
+  ],
+  "company_names": "Athens Lock Storage (Danielsville)"
+ },
+ {
+  "group": "Creekside Storage",
+  "dup": "52869445427",
+  "dup_name": "Creekside Storage - Midtown (CE)",
+  "keep": "52894737221",
+  "keep_name": "Creekside Storage - Station (CE)",
+  "companies": [
+   "57963547912"
+  ],
+  "company_names": "Creekside Storage - Midtown"
+ },
+ {
+  "group": "Lifestyle Storage",
+  "dup": "52891482967",
+  "dup_name": "Lifestyle Storage - Midtown Grand Forks (CE)",
+  "keep": "52895204153",
+  "keep_name": "Lifestyle Storage - Devils Lake (CE)",
+  "companies": [
+   "61080401791"
+  ],
+  "company_names": "Lifestyle Storage - Midtown Grand Forks"
+ },
+ {
+  "group": "Lifestyle Storage",
+  "dup": "52876263681",
+  "dup_name": "Lifestyle Storage - South Grand Forks (CE)",
+  "keep": "52895204153",
+  "keep_name": "Lifestyle Storage - Devils Lake (CE)",
+  "companies": [
+   "61102094701"
+  ],
+  "company_names": "Lifestyle Storage - South Grand Forks"
+ },
+ {
+  "group": "Lifestyle Storage",
+  "dup": "52871150969",
+  "dup_name": "Lifestyle Storage - Williston (CE)",
+  "keep": "52895204153",
+  "keep_name": "Lifestyle Storage - Devils Lake (CE)",
+  "companies": [
+   "61094543875"
+  ],
+  "company_names": "Lifestyle Storage - Williston"
+ },
+ {
+  "group": "Pilgrim & Allen Storage",
+  "dup": "52881527946",
+  "dup_name": "Allen Mini Storage (CE)",
+  "keep": "52865275668",
+  "keep_name": "Pilgrim Storage Center (CE)",
+  "companies": [
+   "60184405009"
+  ],
+  "company_names": "Allen Mini Storage"
+ },
+ {
+  "group": "SmartLock",
+  "dup": "52880750451",
+  "dup_name": "Smartlock - Joplin (CE)",
+  "keep": "52867435605",
+  "keep_name": "SmartLock - Bridgeport (CE)",
+  "companies": [
+   "58098681885"
+  ],
+  "company_names": "Smartlock - Joplin"
+ },
+ {
+  "group": "Spencerport & Clarendon",
+  "dup": "52878896511",
+  "dup_name": "Spencerport Personal Storage (CE)",
+  "keep": "52873941417",
+  "keep_name": "Clarendon Corners Self Storage (CE)",
+  "companies": [
+   "57993252868"
+  ],
+  "company_names": "Spencerport Personal Storage"
+ },
+ {
+  "group": "Stor-IT & LA Mini Storage",
+  "dup": "52859699729",
+  "dup_name": "Stor-IT (CE)",
+  "keep": "52878431335",
+  "keep_name": "LA Mini Storage (CE)",
+  "companies": [
+   "53074880049"
+  ],
+  "company_names": "Stor-IT"
+ },
+ {
+  "group": "Storage On",
+  "dup": "52866353690",
+  "dup_name": "AGDG, LLC (Storage on) - 2025 1st Avenue (CE)",
+  "keep": "52879361584",
+  "keep_name": "AGDG, LLC (Storage on) - 505 18th Street (CE)",
+  "companies": [
+   "56463471747"
+  ],
+  "company_names": "AGDG, LLC (Storage on) - 2025 1st Avenue"
+ },
+ {
+  "group": "Storage On",
+  "dup": "52877346064",
+  "dup_name": "AGDG, LLC (Storage on) - 2300 4th Ave (CE)",
+  "keep": "52879361584",
+  "keep_name": "AGDG, LLC (Storage on) - 505 18th Street (CE)",
+  "companies": [
+   "56550031795"
+  ],
+  "company_names": "AGDG, LLC (Storage on) - 2300 4th Ave"
+ },
+ {
+  "group": "StorageLink",
+  "dup": "52885137195",
+  "dup_name": "StorageLink - County Rd 74 (CE)",
+  "keep": "52861558846",
+  "keep_name": "StorageLink - Monticello, Chelsea Rd (CE)",
+  "companies": [
+   "61803794298"
+  ],
+  "company_names": "StorageLink - County Rd 74"
+ },
+ {
+  "group": "StorageLink",
+  "dup": "52879202979",
+  "dup_name": "StorageLink - Eastside St. Cloud (CE)",
+  "keep": "52861558846",
+  "keep_name": "StorageLink - Monticello, Chelsea Rd (CE)",
+  "companies": [
+   "61787396127"
+  ],
+  "company_names": "StorageLink - Eastside St. Cloud"
+ },
+ {
+  "group": "StorageLink",
+  "dup": "52862180682",
+  "dup_name": "StorageLink - Monticello, Dundas Rd (CE)",
+  "keep": "52861558846",
+  "keep_name": "StorageLink - Monticello, Chelsea Rd (CE)",
+  "companies": [
+   "61806581684"
+  ],
+  "company_names": "StorageLink - Monticello, Dundas Rd"
+ },
+ {
+  "group": "StorageLink",
+  "dup": "52874715288",
+  "dup_name": "StorageLink - Roosevelt Rd (CE)",
+  "keep": "52861558846",
+  "keep_name": "StorageLink - Monticello, Chelsea Rd (CE)",
+  "companies": [
+   "61770271060"
+  ],
+  "company_names": "StorageLink - Roosevelt Rd"
+ },
+ {
+  "group": "StorageLink",
+  "dup": "52861558847",
+  "dup_name": "StorageLink - Sartell (CE)",
+  "keep": "52861558846",
+  "keep_name": "StorageLink - Monticello, Chelsea Rd (CE)",
+  "companies": [
+   "61794643874"
+  ],
+  "company_names": "StorageLink - Sartell"
+ },
+ {
+  "group": "StorageLink",
+  "dup": "52876880900",
+  "dup_name": "StorageLink - St. Joseph (CE)",
+  "keep": "52861558846",
+  "keep_name": "StorageLink - Monticello, Chelsea Rd (CE)",
+  "companies": [
+   "61805032481"
+  ],
+  "company_names": "StorageLink - St. Joseph"
+ },
+ {
+  "group": "StorageLink",
+  "dup": "52856140462",
+  "dup_name": "StorageLink - West St. Cloud (CE)",
+  "keep": "52861558846",
+  "keep_name": "StorageLink - Monticello, Chelsea Rd (CE)",
+  "companies": [
+   "61774027609"
+  ],
+  "company_names": "StorageLink - West St. Cloud"
+ }
+]
