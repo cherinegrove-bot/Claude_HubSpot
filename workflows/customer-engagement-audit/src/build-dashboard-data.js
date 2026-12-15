@@ -133,4 +133,50 @@ write('organizations.json', organizations.map((o) => ({
   companies: Number(o.live_companies) + Number(o.onboarding_companies), go_live_basis: o.expected_basis,
   days_live: o.days_since_go_live === '' ? null : o.days_since_go_live, link: (o.ticket_urls || o.company_urls).split(' ')[0] || '',
 })));
+// Every Facility Group defined in HubSpot
+const groups = (JSON.parse(fs.readFileSync(path.join(inDir, 'results.json'), 'utf8')).groups || []).map((g) => ({
+  ...g,
+  created_window_seconds: g.first_created ? Math.round((Date.parse(g.last_created) - Date.parse(g.first_created)) / 1000) : null,
+  first_created: g.first_created ? g.first_created.slice(0, 19).replace('T', ' ') + ' UTC' : '',
+}));
+write('groups.json', groups);
+
+// Groups rolled up by status
+const STATUS_ORDER = ['All Live', 'Live and Onboarding', 'All Onboarding', 'Not active', 'No companies'];
+const STATUS_TEXT = {
+  'All Live': 'Every company Live',
+  'Live and Onboarding': 'Some Live, some Onboarding',
+  'All Onboarding': 'Every company Onboarding',
+  'Not active': 'No Live or Onboarding companies (Lost, Offboarding, On Hold)',
+  'No companies': 'No companies use this group name',
+};
+write('group_status.json', STATUS_ORDER.map((st) => {
+  const gs = groups.filter((g) => g.status === st);
+  const sum = (f) => gs.reduce((n, g) => n + Number(g[f] || 0), 0);
+  return {
+    status: st, meaning: STATUS_TEXT[st], groups: gs.length, companies: sum('companies'),
+    expected_tickets: sum('expected_tickets'), actual_tickets: sum('open_tickets'), extra_tickets: sum('extra_tickets'),
+    groups_with_duplicates: gs.filter((g) => g.result === 'Duplicates').length,
+    tickets_on_several_companies: sum('tickets_on_several_companies'), tickets_on_one_company: sum('tickets_on_one_company'),
+  };
+}));
+
+// Where the duplicates are: every kind of organization
+const kinds = [
+  ['Single company, Live', (o) => o.type === 'Single Company' && o.segment === 'Live'],
+  ['Single company, Onboarding', (o) => o.type === 'Single Company' && o.segment === 'Onboarding'],
+  ['Group, every company Live', (o) => o.group_mix === 'All Live'],
+  ['Group, Live and Onboarding', (o) => o.group_mix === 'Live and Onboarding'],
+  ['Group, every company Onboarding', (o) => o.group_mix === 'All Onboarding'],
+];
+write('duplicates_by_kind.json', kinds.map(([kind, f]) => {
+  const os = organizations.filter(f);
+  const actual = os.reduce((n, o) => n + Number(o.open_ticket_count), 0);
+  const dup = os.filter((o) => Number(o.open_ticket_count) > 1);
+  return {
+    kind, organizations: os.length, expected_tickets: os.length, actual_tickets: actual,
+    with_duplicates: dup.length, extra_tickets: dup.reduce((n, o) => n + Number(o.open_ticket_count) - 1, 0),
+  };
+}));
+
 console.log('Wrote dashboard data to', outDir);

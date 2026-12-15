@@ -211,20 +211,17 @@ async function main() {
     }
     units.get(key).members.push(c);
   }
-  // Pull in out-of-scope siblings of in-scope groups that weren't on any ticket
-  const inScopeGroups = [...new Set(inScopeRaw.map((c) => c.properties[GROUP_PROP]).filter(Boolean))];
-  for (let i = 0; i < inScopeGroups.length; i += 100) {
-    const sibs = await searchAll(
-      'companies',
-      [{ filters: [{ propertyName: GROUP_PROP, operator: 'IN', values: inScopeGroups.slice(i, i + 100) }] }],
-      companyProps
-    );
-    for (const s of sibs) {
-      if (companies.has(String(s.id))) continue;
-      addCompany(s);
-      const c = companies.get(String(s.id));
-      units.get(unitKey(c)).members.push(c);
-    }
+  // Pull in every company that has a Facility Group Name, whatever its status,
+  // so each group is complete (a ticket on a Lost sibling still counts) and the
+  // group inventory covers groups with no active companies too.
+  const grouped = await searchAll('companies', [{ filters: [{ propertyName: GROUP_PROP, operator: 'HAS_PROPERTY' }] }], companyProps);
+  for (const g of grouped) {
+    if (companies.has(String(g.id))) continue;
+    addCompany(g);
+    const c = companies.get(String(g.id));
+    const key = unitKey(c);
+    if (!units.has(key)) units.set(key, { key, isGroup: true, name: groupLabel[c.group] || c.group, members: [], tickets: new Map() });
+    units.get(key).members.push(c);
   }
 
   // 4. Attach tickets to units
@@ -289,6 +286,7 @@ async function main() {
       organization: u.name,
       type: u.isGroup ? 'Facility Group' : 'Single Company',
       segment: active.some((m) => m.status === 'Yes') ? 'Live' : 'Onboarding',
+      group_mix: !u.isGroup ? '' : active.every((m) => m.status === 'Yes') ? 'All Live' : active.every((m) => m.status === 'No') ? 'All Onboarding' : 'Live and Onboarding',
       live_companies: active.filter((m) => m.status === 'Yes').length,
       onboarding_companies: active.filter((m) => m.status === 'No').length,
       active_companies: active.length,
@@ -315,10 +313,44 @@ async function main() {
   orgRows.sort(sortRows);
   findingRows.sort(sortRows);
 
+  // 5b. Inventory of every Facility Group defined in HubSpot
+  const groupRows = [];
+  const unitByGroup = new Map([...units.values()].filter((u) => u.isGroup).map((u) => [u.members[0].group, u]));
+  for (const opt of groupProp.options || []) {
+    const u = unitByGroup.get(opt.value);
+    const members = u ? u.members : [];
+    const by = (st) => members.filter((m) => m.status === st).length;
+    const live = by('Yes');
+    const onb = by('No');
+    const openT = u ? [...u.tickets.values()].filter((t) => t.properties.hs_pipeline_stage !== STAGES.LOST.id) : [];
+    const ticketsPerCompany = openT.map((t) => (ticketCompanies.get(t.id) || []).filter((id) => members.some((m) => m.id === id)).length);
+    const status = members.length === 0 ? 'No companies' : live && onb ? 'Live and Onboarding' : live ? 'All Live' : onb ? 'All Onboarding' : 'Not active';
+    const expected = live || onb ? 1 : 0;
+    groupRows.push({
+      group_id: opt.value,
+      group: opt.label,
+      status,
+      companies: members.length,
+      live_companies: live,
+      onboarding_companies: onb,
+      other_companies: members.length - live - onb,
+      expected_tickets: expected,
+      open_tickets: openT.length,
+      extra_tickets: Math.max(0, openT.length - expected),
+      tickets_on_one_company: ticketsPerCompany.filter((n) => n === 1).length,
+      tickets_on_several_companies: ticketsPerCompany.filter((n) => n > 1).length,
+      result: openT.length === expected ? 'OK' : openT.length > expected ? 'Duplicates' : 'Missing',
+      ticket_ids: openT.map((t) => t.id).join('; '),
+      first_created: openT.length ? openT.map((t) => t.properties.createdate).sort()[0] : '',
+      last_created: openT.length ? openT.map((t) => t.properties.createdate).sort().slice(-1)[0] : '',
+    });
+  }
+  groupRows.sort((a, b) => a.group.localeCompare(b.group));
+
   // 6. Write outputs
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const orgCols = [
-    'organization', 'type', 'segment', 'result', 'issues', 'expected_stage', 'actual_stages', 'open_ticket_count',
+    'organization', 'type', 'segment', 'group_mix', 'result', 'issues', 'expected_stage', 'actual_stages', 'open_ticket_count',
     'expected_basis', 'days_since_go_live', 'ticket_golive_dates', 'ticket_group_ids', 'notes',
     'active_companies', 'companies', 'ticket_ids', 'company_urls', 'ticket_urls',
   ];
@@ -349,7 +381,7 @@ async function main() {
     tickets_on_inactive_companies: ticketRows.filter((r) => r.issues.includes('COMPANY_NOT_ACTIVE_BUT_TICKET_OPEN')).length,
   };
   fs.writeFileSync(path.join(OUT_DIR, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
-  fs.writeFileSync(path.join(OUT_DIR, 'results.json'), JSON.stringify({ summary, organizations: orgRows, tickets: ticketRows }, null, 2) + '\n');
+  fs.writeFileSync(path.join(OUT_DIR, 'results.json'), JSON.stringify({ summary, organizations: orgRows, tickets: ticketRows, groups: groupRows }, null, 2) + '\n');
   console.log(JSON.stringify(summary, null, 2));
   console.log(`\nWrote results to ${OUT_DIR}`);
 }
