@@ -395,12 +395,20 @@ async function main() {
   groupRows.sort((a, b) => a.group.localeCompare(b.group));
 
   // 5c. The workflows that run this process
+  // Days in each "go-live date is before N days ago" wait, in step order
+  const waitDays = (f) => (f.actions || [])
+    .filter((a) => a.fields?.event_filter_branches)
+    .sort((a, b) => Number(a.actionId) - Number(b.actionId))
+    .flatMap((a) => a.fields.event_filter_branches.flatMap((b) => b.filters || []))
+    .map((x) => x.operation?.timePoint?.offset?.days)
+    .filter((d) => typeof d === 'number')
+    .map((d) => Math.abs(d));
   const WORKFLOW_IDS = ['1949527732', '1949531024', '1949530218'];
   const workflows = [];
   for (const id of WORKFLOW_IDS) {
     try {
       const f = await hs('GET', `/automation/v4/flows/${id}`);
-      workflows.push({ id, name: f.name, enabled: f.isEnabled, updated_at: f.updatedAt, enrollment: f.enrollmentCriteria?.type || '', url: PORTAL_ID ? `https://app.hubspot.com/workflows/${PORTAL_ID}/platform/flow/${id}/edit` : '' });
+      workflows.push({ id, name: f.name, enabled: f.isEnabled, updated_at: f.updatedAt, enrollment: f.enrollmentCriteria?.type || '', wait_days: waitDays(f), url: PORTAL_ID ? `https://app.hubspot.com/workflows/${PORTAL_ID}/platform/flow/${id}/edit` : '' });
     } catch (e) {
       workflows.push({ id, name: '(could not read)', enabled: null, updated_at: '', enrollment: '', url: '' });
     }

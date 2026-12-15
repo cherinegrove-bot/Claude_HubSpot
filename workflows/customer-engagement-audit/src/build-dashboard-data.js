@@ -297,9 +297,12 @@ for (const w of [firstMoveWf, moveWf]) {
     problem: 'This workflow is off, so tickets do not move to the next stage as accounts age.',
     fix: 'Turn it on once it has been checked.' });
 }
-addError({ severity: 'Workflow', category: 'Workflow logic', ticket: moveWf.name || 'Customer Engagement Ticket | Move Live Stages', ticket_url: moveWf.url,
-  problem: 'Both waits use "go-live more than 182 days ago". The second should be 365 days, so a ticket that reaches "Accounts below 1 year" would jump to "1 Year Plus" straight away.',
-  fix: 'Change the second wait to 365 days.' });
+const moveWaits = moveWf.wait_days || [];
+if (moveWaits.length && (moveWaits[0] !== 182 || moveWaits[moveWaits.length - 1] !== 365)) {
+  addError({ severity: 'Workflow', category: 'Workflow logic', ticket: moveWf.name || 'Customer Engagement Ticket | Move Live Stages', ticket_url: moveWf.url,
+    problem: `Its waits are "go-live more than ${moveWaits.join(' / ')} days ago". They should be 182 days (to "Accounts below 1 year") and then 365 days (to "1 Year Plus").`,
+    fix: 'Set the first wait to 182 days and the second to 365 days.' });
+}
 addError({ severity: 'Workflow', category: 'Workflow logic', ticket: createWf.name || 'Customer Engagement Ticket Create', ticket_url: createWf.url,
   problem: 'When it creates a ticket, it copies contacts with the "Contact with Primary Company" association, not the contact labelled "Primary Contact" on the company. So the ticket often gets the wrong contact, or none.',
   fix: 'Copy the company\'s "Primary Contact" association to the ticket instead.' });
