@@ -1,0 +1,357 @@
+#!/usr/bin/env node
+/**
+ * Customer Engagement Audit
+ *
+ * Checks that every Company with Status = Onboarding or Live is covered by
+ * exactly ONE open ticket in the Customer Engagement Pipeline, and that the
+ * ticket sits in the stage that matches the company's tenure (based on its
+ * Actual Go Live Date).
+ *
+ * Companies that share a Facility Group Name are treated as one organization:
+ * the whole group should have exactly one ticket between them.
+ *
+ * Usage:
+ *   HUBSPOT_ACCESS_TOKEN=... node src/audit.js [--out <dir>] [--as-of YYYY-MM-DD]
+ *
+ * Needs a Private App token with crm.objects.companies.read and
+ * crm.objects.tickets.read. No npm dependencies (Node 18+ for fetch).
+ */
+
+const fs = require('fs');
+const path = require('path');
+
+// ---- Portal-specific configuration -----------------------------------------
+const CE_PIPELINE_ID = '975743847'; // Ticket pipeline "Customer Engagement Pipeline"
+const STAGES = {
+  ONBOARDING: { id: '1510219369', label: 'Onboarding Clients' },
+  UNDER_6M: { id: '1510219370', label: 'Accounts below 6 months' },
+  UNDER_1Y: { id: '1510219371', label: 'Accounts below 1 year' },
+  OVER_1Y: { id: '1510219372', label: '1 Year Plus' },
+  LOST: { id: '1510539871', label: 'Lost Accounts' },
+};
+const STAGE_LABEL_BY_ID = Object.fromEntries(Object.values(STAGES).map((s) => [s.id, s.label]));
+
+const COMPANY_STATUS_PROP = 'live'; // "Status": Yes = Live, No = Onboarding
+const STATUS_LABELS = { Yes: 'Live', No: 'Onboarding', Offboarding: 'Offboarding', Lost: 'Lost', 'On Hold': 'On Hold' };
+const IN_SCOPE_STATUSES = ['Yes', 'No'];
+const GO_LIVE_PROP = 'go_live_date'; // "Actual Go Live Date"
+const GROUP_PROP = 'association'; // "Facility Group Name" (enumeration)
+const TICKET_GROUP_PROP = 'facility_group_id'; // Ticket: copied from the company's Facility Group Name
+const TICKET_GOLIVE_PROP = 'account_golive_date'; // Ticket: "Account go-live date"
+
+// Stage cut-offs, in days since Actual Go Live Date, matching the
+// "Customer Engagement Ticket Create" workflow (182 days / 365 days).
+const UNDER_6M_MAX_DAYS = 182;
+const UNDER_1Y_MAX_DAYS = 365;
+
+const API = 'https://api.hubapi.com';
+const PORTAL_ID = process.env.HUBSPOT_PORTAL_ID || '';
+
+// ---- Args -------------------------------------------------------------------
+const args = process.argv.slice(2);
+const argVal = (flag) => {
+  const i = args.indexOf(flag);
+  return i >= 0 ? args[i + 1] : undefined;
+};
+const OUT_DIR = path.resolve(argVal('--out') || 'audit-output');
+const AS_OF = argVal('--as-of') || new Date().toISOString().slice(0, 10);
+
+const TOKEN = process.env.HUBSPOT_ACCESS_TOKEN;
+if (!TOKEN) {
+  console.error('HUBSPOT_ACCESS_TOKEN is not set');
+  process.exit(1);
+}
+
+// ---- HubSpot helpers --------------------------------------------------------
+async function hs(method, urlPath, body, attempt = 0) {
+  const res = await fetch(API + urlPath, {
+    method,
+    headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if ((res.status === 429 || res.status >= 500) && attempt < 5) {
+    await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+    return hs(method, urlPath, body, attempt + 1);
+  }
+  if (!res.ok) throw new Error(`${method} ${urlPath} -> ${res.status}: ${await res.text()}`);
+  return res.json();
+}
+
+async function searchAll(objectType, filterGroups, properties) {
+  const out = [];
+  let after;
+  do {
+    if (out.length) await new Promise((r) => setTimeout(r, 250)); // search API: ~4 req/s
+    const page = await hs('POST', `/crm/v3/objects/${objectType}/search`, {
+      filterGroups,
+      properties,
+      limit: 200,
+      after,
+      sorts: [{ propertyName: 'hs_object_id', direction: 'ASCENDING' }],
+    });
+    out.push(...page.results);
+    after = page.paging?.next?.after;
+  } while (after);
+  return out;
+}
+
+async function batchRead(objectType, ids, properties) {
+  const out = [];
+  for (let i = 0; i < ids.length; i += 100) {
+    const page = await hs('POST', `/crm/v3/objects/${objectType}/batch/read`, {
+      inputs: ids.slice(i, i + 100).map((id) => ({ id })),
+      properties,
+    });
+    out.push(...page.results);
+  }
+  return out;
+}
+
+async function batchAssociations(from, to, ids) {
+  const map = new Map(ids.map((id) => [id, []]));
+  for (let i = 0; i < ids.length; i += 1000) {
+    const page = await hs('POST', `/crm/v4/associations/${from}/${to}/batch/read`, {
+      inputs: ids.slice(i, i + 1000).map((id) => ({ id })),
+    });
+    for (const r of page.results) {
+      map.set(String(r.from.id), [...new Set(r.to.map((t) => String(t.toObjectId)))]);
+    }
+  }
+  return map;
+}
+
+// ---- Date helpers -----------------------------------------------------------
+const toDate = (v) => (v ? new Date(isNaN(v) ? v : Number(v)).toISOString().slice(0, 10) : null);
+const daysBetween = (fromYmd, toYmd) => Math.round((Date.parse(toYmd) - Date.parse(fromYmd)) / 86400000);
+
+/** Expected stage for an organization (single company or whole group). */
+function expectedStage(members) {
+  const live = members.filter((c) => c.status === 'Yes');
+  if (live.length === 0) {
+    return { stage: STAGES.ONBOARDING, basis: 'All companies Onboarding' };
+  }
+  const dated = live.filter((c) => c.goLive).sort((a, b) => a.goLive.localeCompare(b.goLive));
+  if (dated.length === 0) {
+    return { stage: null, basis: 'Live but no Actual Go Live Date' };
+  }
+  const goLive = dated[0].goLive; // earliest go-live in the group = start of the relationship
+  const basis = `Go-live ${goLive}${members.length > 1 ? ` (earliest in group: ${dated[0].name})` : ''}`;
+  const days = daysBetween(goLive, AS_OF);
+  if (days <= UNDER_6M_MAX_DAYS) return { stage: STAGES.UNDER_6M, basis, goLive };
+  if (days <= UNDER_1Y_MAX_DAYS) return { stage: STAGES.UNDER_1Y, basis, goLive };
+  return { stage: STAGES.OVER_1Y, basis, goLive };
+}
+
+// ---- Output helpers ---------------------------------------------------------
+const csvCell = (v) => {
+  const s = v === null || v === undefined ? '' : String(v);
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+function writeCsv(file, rows, columns) {
+  const lines = [columns.join(','), ...rows.map((r) => columns.map((c) => csvCell(r[c])).join(','))];
+  fs.writeFileSync(file, lines.join('\n') + '\n');
+}
+const companyUrl = (id) => (PORTAL_ID ? `https://app.hubspot.com/contacts/${PORTAL_ID}/record/0-2/${id}` : '');
+const ticketUrl = (id) => (PORTAL_ID ? `https://app.hubspot.com/contacts/${PORTAL_ID}/record/0-5/${id}` : '');
+
+// ---- Main -------------------------------------------------------------------
+async function main() {
+  const companyProps = ['name', COMPANY_STATUS_PROP, GO_LIVE_PROP, GROUP_PROP, 'hs_num_child_companies', 'hs_parent_company_id'];
+
+  // 1. In-scope companies
+  const inScopeRaw = await searchAll(
+    'companies',
+    [{ filters: [{ propertyName: COMPANY_STATUS_PROP, operator: 'IN', values: IN_SCOPE_STATUSES }] }],
+    companyProps
+  );
+
+  // 2. All Customer Engagement tickets and their companies
+  const tickets = await searchAll(
+    'tickets',
+    [{ filters: [{ propertyName: 'hs_pipeline', operator: 'EQ', value: CE_PIPELINE_ID }] }],
+    ['subject', 'hs_pipeline_stage', 'createdate', TICKET_GROUP_PROP, TICKET_GOLIVE_PROP]
+  );
+  const ticketCompanies = await batchAssociations('tickets', 'companies', tickets.map((t) => t.id));
+
+  // Companies on tickets that are not in scope (Lost/Offboarding/etc.)
+  const companies = new Map();
+  const addCompany = (c) =>
+    companies.set(String(c.id), {
+      id: String(c.id),
+      name: c.properties.name || '(no name)',
+      status: c.properties[COMPANY_STATUS_PROP] || null,
+      goLive: toDate(c.properties[GO_LIVE_PROP]),
+      group: c.properties[GROUP_PROP] || null,
+      childCount: Number(c.properties.hs_num_child_companies || 0),
+      parentId: c.properties.hs_parent_company_id || null,
+    });
+  inScopeRaw.forEach(addCompany);
+  const extraIds = [...new Set([...ticketCompanies.values()].flat())].filter((id) => !companies.has(id));
+  (await batchRead('companies', extraIds, companyProps)).forEach(addCompany);
+
+  // Group label lookup
+  const groupProp = await hs('GET', `/crm/v3/properties/companies/${GROUP_PROP}`);
+  const groupLabel = Object.fromEntries((groupProp.options || []).map((o) => [o.value, o.label]));
+
+  // 3. Build organizations ("units"): one per facility group, else one per company.
+  //    Units include every company in a group that has an in-scope member, so a
+  //    ticket sitting on a Lost sibling still counts for the group.
+  const unitKey = (c) => (c.group ? `group:${c.group}` : `company:${c.id}`);
+  const units = new Map();
+  for (const c of companies.values()) {
+    const key = unitKey(c);
+    if (!units.has(key)) {
+      units.set(key, {
+        key,
+        isGroup: !!c.group,
+        name: c.group ? groupLabel[c.group] || c.group : c.name,
+        members: [],
+        tickets: new Map(),
+      });
+    }
+    units.get(key).members.push(c);
+  }
+  // Pull in out-of-scope siblings of in-scope groups that weren't on any ticket
+  const inScopeGroups = [...new Set(inScopeRaw.map((c) => c.properties[GROUP_PROP]).filter(Boolean))];
+  for (let i = 0; i < inScopeGroups.length; i += 100) {
+    const sibs = await searchAll(
+      'companies',
+      [{ filters: [{ propertyName: GROUP_PROP, operator: 'IN', values: inScopeGroups.slice(i, i + 100) }] }],
+      companyProps
+    );
+    for (const s of sibs) {
+      if (companies.has(String(s.id))) continue;
+      addCompany(s);
+      const c = companies.get(String(s.id));
+      units.get(unitKey(c)).members.push(c);
+    }
+  }
+
+  // 4. Attach tickets to units
+  const ticketRows = [];
+  for (const t of tickets) {
+    const compIds = ticketCompanies.get(t.id) || [];
+    const unitKeys = [...new Set(compIds.map((id) => unitKey(companies.get(id))))];
+    for (const k of unitKeys) units.get(k).tickets.set(t.id, t);
+    const comps = compIds.map((id) => companies.get(id));
+    const stageId = t.properties.hs_pipeline_stage;
+    const issues = [];
+    if (compIds.length === 0) issues.push('NO_COMPANY_ASSOCIATED');
+    if (unitKeys.length > 1) issues.push('SPANS_MULTIPLE_ORGANIZATIONS');
+    const anyInScope = unitKeys.some((k) => units.get(k).members.some((m) => IN_SCOPE_STATUSES.includes(m.status)));
+    if (compIds.length > 0 && !anyInScope && stageId !== STAGES.LOST.id) issues.push('COMPANY_NOT_ACTIVE_BUT_TICKET_OPEN');
+    ticketRows.push({
+      ticket_id: t.id,
+      ticket_subject: t.properties.subject,
+      ticket_stage: STAGE_LABEL_BY_ID[stageId] || stageId,
+      ticket_created: toDate(t.properties.createdate),
+      associated_companies: comps.map((c) => `${c.name} [${STATUS_LABELS[c.status] || c.status || 'no status'}]`).join('; '),
+      organizations: unitKeys.map((k) => units.get(k).name).join('; '),
+      issues: issues.join(', '),
+      ticket_url: ticketUrl(t.id),
+    });
+  }
+
+  // 5. Evaluate each in-scope organization
+  const orgRows = [];
+  const findingRows = [];
+  for (const u of units.values()) {
+    const active = u.members.filter((m) => IN_SCOPE_STATUSES.includes(m.status));
+    if (active.length === 0) continue;
+    const exp = expectedStage(active);
+    const open = [...u.tickets.values()].filter((t) => t.properties.hs_pipeline_stage !== STAGES.LOST.id);
+    const issues = [];
+    if (open.length === 0) issues.push('MISSING_TICKET');
+    if (open.length > 1) issues.push('DUPLICATE_TICKETS');
+    if (!exp.stage) issues.push('MISSING_GO_LIVE_DATE');
+    if (exp.goLive && exp.goLive > AS_OF) issues.push('GO_LIVE_DATE_IN_FUTURE');
+    const wrongStage = exp.stage && open.length > 0 && open.some((t) => t.properties.hs_pipeline_stage !== exp.stage.id);
+    if (wrongStage) issues.push('WRONG_STAGE');
+    // Ticket data the stage-moving workflows rely on
+    if (u.isGroup && open.some((t) => (t.properties[TICKET_GROUP_PROP] || '') !== active[0].group)) {
+      issues.push('TICKET_GROUP_ID_MISMATCH');
+    }
+    if (exp.goLive && open.some((t) => toDate(t.properties[TICKET_GOLIVE_PROP]) !== exp.goLive)) {
+      issues.push('TICKET_GOLIVE_DATE_MISMATCH');
+    }
+    const notes = [];
+    if (!u.isGroup && active.some((m) => m.childCount > 0)) {
+      notes.push('Parent company with child companies and no Facility Group Name: skipped by the Create workflow');
+    }
+    if (u.isGroup && new Set(active.map((m) => m.status)).size > 1) notes.push('Group has both Live and Onboarding companies');
+    if (u.isGroup && open.length > 0) {
+      const onTicket = new Set(open.flatMap((t) => ticketCompanies.get(t.id) || []));
+      const unlinked = active.filter((m) => !onTicket.has(m.id));
+      if (unlinked.length) notes.push(`${unlinked.length} group company(ies) not associated to the ticket: ${unlinked.map((m) => m.name).join(', ')}`);
+    }
+
+    const row = {
+      organization: u.name,
+      type: u.isGroup ? 'Facility Group' : 'Single Company',
+      active_companies: active.length,
+      companies: active.map((m) => `${m.name} [${STATUS_LABELS[m.status]}${m.goLive ? ` ${m.goLive}` : ''}]`).join('; '),
+      expected_stage: exp.stage ? exp.stage.label : '(unknown)',
+      expected_basis: exp.basis,
+      days_since_go_live: exp.goLive ? daysBetween(exp.goLive, AS_OF) : '',
+      ticket_golive_dates: open.map((t) => toDate(t.properties[TICKET_GOLIVE_PROP]) || '(blank)').join('; '),
+      ticket_group_ids: open.map((t) => t.properties[TICKET_GROUP_PROP] || '(blank)').join('; '),
+      notes: notes.join('; '),
+      open_ticket_count: open.length,
+      actual_stages: open.map((t) => STAGE_LABEL_BY_ID[t.properties.hs_pipeline_stage] || t.properties.hs_pipeline_stage).join('; '),
+      ticket_ids: open.map((t) => t.id).join('; '),
+      result: issues.length ? 'FAIL' : 'PASS',
+      issues: issues.join(', '),
+      company_urls: active.map((m) => companyUrl(m.id)).filter(Boolean).join(' '),
+      ticket_urls: open.map((t) => ticketUrl(t.id)).filter(Boolean).join(' '),
+    };
+    orgRows.push(row);
+    if (issues.length) findingRows.push(row);
+  }
+
+  const sortRows = (a, b) => a.organization.localeCompare(b.organization);
+  orgRows.sort(sortRows);
+  findingRows.sort(sortRows);
+
+  // 6. Write outputs
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  const orgCols = [
+    'organization', 'type', 'result', 'issues', 'expected_stage', 'actual_stages', 'open_ticket_count',
+    'expected_basis', 'days_since_go_live', 'ticket_golive_dates', 'ticket_group_ids', 'notes',
+    'active_companies', 'companies', 'ticket_ids', 'company_urls', 'ticket_urls',
+  ];
+  writeCsv(path.join(OUT_DIR, 'organizations.csv'), orgRows, orgCols);
+  writeCsv(path.join(OUT_DIR, 'findings.csv'), findingRows, orgCols);
+  writeCsv(path.join(OUT_DIR, 'tickets.csv'), ticketRows, [
+    'ticket_id', 'ticket_subject', 'ticket_stage', 'ticket_created', 'issues', 'organizations', 'associated_companies', 'ticket_url',
+  ]);
+
+  const count = (code) => orgRows.filter((r) => r.issues.split(', ').includes(code)).length;
+  const summary = {
+    as_of: AS_OF,
+    in_scope_companies: inScopeRaw.length,
+    organizations: orgRows.length,
+    facility_groups: orgRows.filter((r) => r.type === 'Facility Group').length,
+    passing: orgRows.filter((r) => r.result === 'PASS').length,
+    failing: findingRows.length,
+    missing_ticket: count('MISSING_TICKET'),
+    duplicate_tickets: count('DUPLICATE_TICKETS'),
+    wrong_stage: count('WRONG_STAGE'),
+    missing_go_live_date: count('MISSING_GO_LIVE_DATE'),
+    go_live_in_future: count('GO_LIVE_DATE_IN_FUTURE'),
+    ticket_group_id_mismatch: count('TICKET_GROUP_ID_MISMATCH'),
+    ticket_golive_date_mismatch: count('TICKET_GOLIVE_DATE_MISMATCH'),
+    tickets_total: tickets.length,
+    tickets_no_company: ticketRows.filter((r) => r.issues.includes('NO_COMPANY_ASSOCIATED')).length,
+    tickets_spanning_orgs: ticketRows.filter((r) => r.issues.includes('SPANS_MULTIPLE_ORGANIZATIONS')).length,
+    tickets_on_inactive_companies: ticketRows.filter((r) => r.issues.includes('COMPANY_NOT_ACTIVE_BUT_TICKET_OPEN')).length,
+  };
+  fs.writeFileSync(path.join(OUT_DIR, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
+  fs.writeFileSync(path.join(OUT_DIR, 'results.json'), JSON.stringify({ summary, organizations: orgRows, tickets: ticketRows }, null, 2) + '\n');
+  console.log(JSON.stringify(summary, null, 2));
+  console.log(`\nWrote results to ${OUT_DIR}`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

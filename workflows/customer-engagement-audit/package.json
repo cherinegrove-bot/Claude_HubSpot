@@ -1,0 +1,13 @@
+{
+  "name": "customer-engagement-audit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Audits that every Onboarding/Live company (one per Facility Group) has exactly one Customer Engagement ticket in the stage that matches its go-live tenure.",
+  "main": "src/audit.js",
+  "scripts": {
+    "audit": "node src/audit.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
