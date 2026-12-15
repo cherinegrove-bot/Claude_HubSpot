@@ -179,4 +179,134 @@ write('duplicates_by_kind.json', kinds.map(([kind, f]) => {
   };
 }));
 
+// ---- Errors: one row per thing to fix, each with the records to click ----
+const all = JSON.parse(fs.readFileSync(path.join(inDir, 'results.json'), 'utf8'));
+const workflows = all.workflows || [];
+const ticketById = new Map(tickets.map((t) => [t.ticket_id, t]));
+const HS = (type, id) => (id ? `https://app.hubspot.com/contacts/45059701/record/${type}/${id}` : '');
+const errors = [];
+let e = 0;
+const addError = (row) => errors.push({
+  id: `e${String(++e).padStart(3, '0')}`, severity: 'Error', organization: '', ticket: '', ticket_url: '', company: '', company_url: '',
+  keep_ticket: '', keep_ticket_url: '', problem: '', fix: '', ...row,
+});
+
+// Duplicate tickets: keep the oldest ticket in each organization, the rest are extra
+for (const o of organizations.filter((x) => Number(x.open_ticket_count) > 1)) {
+  const ts = split(o.ticket_ids).map((id) => ticketById.get(id)).filter(Boolean).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const keep = ts[0];
+  for (const t of ts.slice(1)) {
+    const compIds = split(t.company_ids);
+    const compNames = split(t.company_names);
+    addError({
+      category: 'Duplicate ticket', organization: o.organization,
+      ticket: t.ticket_subject, ticket_url: HS('0-5', t.ticket_id),
+      company: compNames.join(', '), company_url: HS('0-2', compIds[0]),
+      keep_ticket: keep.ticket_subject, keep_ticket_url: HS('0-5', keep.ticket_id),
+      problem: `${o.organization} is one Facility Group but has ${ts.length} tickets. This one is extra.`,
+      fix: `Link ${compNames.join(', ')} to the kept ticket, then delete this ticket.`,
+    });
+  }
+}
+// Organizations with other problems
+const ORG_PROBLEMS = {
+  MISSING_TICKET: ['Missing ticket', 'Has no open Customer Engagement ticket.', 'Enroll one of its companies in the Create workflow.'],
+  WRONG_STAGE: ['Wrong stage', null, 'Move the ticket to the expected stage.'],
+  MISSING_GO_LIVE_DATE: ['Missing go-live date', 'Live, but no Actual Go Live Date, so the stage cannot be worked out.', 'Fill in Actual Go Live Date on the company.'],
+  GO_LIVE_DATE_IN_FUTURE: ['Go-live date in the future', 'Live, but Actual Go Live Date is after today.', 'Correct the Actual Go Live Date.'],
+  TICKET_GROUP_ID_MISMATCH: ['Ticket group ID wrong', "The ticket's Facility Group ID doesn't match the group.", 'Set Facility Group ID on the ticket to the group.'],
+  TICKET_GOLIVE_DATE_MISMATCH: ['Ticket go-live date wrong', "The ticket's Account go-live date doesn't match the company, so the stage workflows will move it at the wrong time.", "Copy the company's Actual Go Live Date to the ticket."],
+};
+for (const o of organizations) {
+  for (const code of o.issues ? o.issues.split(', ') : []) {
+    if (code === 'DUPLICATE_TICKETS' || !ORG_PROBLEMS[code]) continue;
+    const [category, problem, fix] = ORG_PROBLEMS[code];
+    const tid = split(o.ticket_ids)[0];
+    addError({
+      category, organization: o.organization,
+      ticket: tid ? ticketById.get(tid)?.ticket_subject || tid : '', ticket_url: HS('0-5', tid),
+      company: split(o.company_names).join(', '), company_url: HS('0-2', split(o.company_ids)[0]),
+      problem: problem || `Expected ${o.expected_stage}, ticket is in ${o.actual_stages}.`, fix,
+    });
+  }
+}
+// Tickets with no company, or on companies that are no longer active
+const nameIndex = new Map();
+for (const o of organizations) split(o.company_ids).forEach((id, i) => nameIndex.set(split(o.company_names)[i].toLowerCase(), { id, org: o }));
+for (const t of tickets) {
+  if (t.issues.includes('NO_COMPANY_ASSOCIATED')) {
+    const guess = nameIndex.get(t.ticket_subject.replace(/\s*\(CE\)\s*$/, '').toLowerCase());
+    const groupOrg = organizations.find((o) => o.organization.toLowerCase() === t.ticket_subject.replace(/\s*\(CE\)\s*$/, '').toLowerCase() && o.type === 'Facility Group');
+    let fix = 'Link it to the right company, or delete it if it is not needed.';
+    let company = '';
+    let companyUrl = '';
+    if (guess && Number(guess.org.open_ticket_count) === 0) { fix = `Link it to ${t.ticket_subject.replace(/\s*\(CE\)\s*$/, '')}.`; company = t.ticket_subject.replace(/\s*\(CE\)\s*$/, ''); companyUrl = HS('0-2', guess.id); }
+    else if (guess || groupOrg) {
+      const org = groupOrg || guess.org;
+      fix = `${org.organization} already has its ticket, so this one looks like a stray: delete it.`;
+      company = org.organization; companyUrl = HS('0-2', split(org.company_ids)[0]);
+    }
+    addError({ category: 'Ticket with no company', ticket: t.ticket_subject, ticket_url: HS('0-5', t.ticket_id), company, company_url: companyUrl,
+      problem: `Not linked to any company (stage ${t.ticket_stage}, created ${t.ticket_created}), so it counts for no one.`, fix });
+  }
+  if (t.issues.includes('COMPANY_NOT_ACTIVE_BUT_TICKET_OPEN')) {
+    addError({ category: 'Ticket on inactive company', ticket: t.ticket_subject, ticket_url: HS('0-5', t.ticket_id), company: t.company_names, company_url: HS('0-2', split(t.company_ids)[0]),
+      problem: 'All its companies are Lost, Offboarding or On Hold, but the ticket is still open.', fix: 'Move it to Lost Accounts.' });
+  }
+}
+// Workflow problems
+const wf = (id) => workflows.find((w) => w.id === id) || {};
+const createWf = wf('1949527732'); const firstMoveWf = wf('1949531024'); const moveWf = wf('1949530218');
+if (createWf.enrollment === 'MANUAL') {
+  addError({ severity: 'Workflow', category: 'Workflow set-up', ticket: createWf.name, ticket_url: createWf.url,
+    problem: 'Companies only get a ticket when someone enrolls them by hand, so a new Onboarding company gets no ticket on its own.',
+    fix: 'Add an enrollment trigger, e.g. Status is Onboarding or Live, with re-enrollment on Status.' });
+  addError({ severity: 'Workflow', category: 'Workflow set-up', ticket: createWf.name, ticket_url: createWf.url,
+    problem: 'When several companies of one group are enrolled at the same moment, none finds a sibling\'s ticket, so each creates its own. This is what made the duplicate tickets.',
+    fix: 'Enroll one company per group first, or add a random delay before "Has CE ticket", then link the rest.' });
+}
+for (const w of [firstMoveWf, moveWf]) {
+  if (w.enabled === false) addError({ severity: 'Workflow', category: 'Workflow off', ticket: w.name, ticket_url: w.url,
+    problem: 'This workflow is off, so tickets do not move to the next stage as accounts age.',
+    fix: 'Turn it on once it has been checked.' });
+}
+addError({ severity: 'Workflow', category: 'Workflow logic', ticket: moveWf.name || 'Customer Engagement Ticket | Move Live Stages', ticket_url: moveWf.url,
+  problem: 'Both waits use "go-live more than 182 days ago". The second should be 365 days, so a ticket that reaches "Accounts below 1 year" would jump to "1 Year Plus" straight away.',
+  fix: 'Change the second wait to 365 days.' });
+addError({ severity: 'Workflow', category: 'Workflow gap', ticket: 'No workflow',
+  problem: 'Nothing moves a ticket to "Lost Accounts" when its companies become Lost or Offboarding.',
+  fix: 'Add a step, or a workflow, for Status changes to Lost or Offboarding.' });
+// Tickets that will be in the wrong stage within 30 days because nothing moves them
+const asOf = Date.parse(summary.as_of);
+const day = (n) => new Date(asOf + n * 86400000).toISOString().slice(0, 10);
+for (const o of organizations.filter((x) => x.segment === 'Live' && x.days_since_go_live !== '' && x.result === 'PASS')) {
+  const d = Number(o.days_since_go_live);
+  let next = null;
+  if (d >= 153 && d <= 182) next = ['Accounts below 1 year', 183 - d];
+  if (d >= 336 && d <= 365) next = ['1 Year Plus', 366 - d];
+  if (!next) continue;
+  const tid = split(o.ticket_ids)[0];
+  addError({ severity: 'Due soon', category: 'Stage change due', organization: o.organization,
+    ticket: ticketById.get(tid)?.ticket_subject || tid, ticket_url: HS('0-5', tid),
+    company: split(o.company_names).slice(0, 3).join(', ') + (split(o.company_names).length > 3 ? ', …' : ''), company_url: HS('0-2', split(o.company_ids)[0]),
+    problem: `Due to move to "${next[0]}" on ${day(next[1])}, and the workflows that move it are off.`,
+    fix: 'Turn the stage workflows on, or move it by hand on that date.' });
+}
+const SEV = { Error: 0, Workflow: 1, 'Due soon': 2 };
+errors.sort((a, b) => SEV[a.severity] - SEV[b.severity] || a.category.localeCompare(b.category) || a.organization.localeCompare(b.organization) || a.ticket.localeCompare(b.ticket));
+errors.forEach((r, i) => { r.id = `e${String(i + 1).padStart(3, '0')}`; });
+write('errors.json', errors);
+write('error_summary.json', ['Error', 'Workflow', 'Due soon'].map((sev) => ({ severity: sev, items: errors.filter((r) => r.severity === sev).length })));
+write('workflows.json', workflows.map((w) => ({ ...w, status: w.enabled === true ? 'On' : w.enabled === false ? 'Off' : 'Unknown' })));
+
+// Links for the detail tables
+write('organizations.json', organizations.map((o) => ({
+  organization: o.organization, segment: o.segment, type: o.type, result: o.result,
+  expected_stage: o.expected_stage, actual_stage: o.actual_stages || '(none)', tickets: o.open_ticket_count,
+  companies: Number(o.live_companies) + Number(o.onboarding_companies), go_live_basis: o.expected_basis,
+  days_live: o.days_since_go_live === '' ? null : o.days_since_go_live,
+  group_mix: o.group_mix || '', ticket_ids: o.ticket_ids, company_ids: o.company_ids,
+  link: HS('0-2', split(o.company_ids)[0]),
+})));
+
 console.log('Wrote dashboard data to', outDir);

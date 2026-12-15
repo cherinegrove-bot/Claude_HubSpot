@@ -242,6 +242,9 @@ async function main() {
       ticket_subject: t.properties.subject,
       ticket_stage: STAGE_LABEL_BY_ID[stageId] || stageId,
       ticket_created: toDate(t.properties.createdate),
+      created_at: t.properties.createdate,
+      company_ids: compIds.join('; '),
+      company_names: comps.map((c) => c.name).join('; '),
       associated_companies: comps.map((c) => `${c.name} [${STATUS_LABELS[c.status] || c.status || 'no status'}]`).join('; '),
       organizations: unitKeys.map((k) => units.get(k).name).join('; '),
       issues: issues.join(', '),
@@ -300,6 +303,8 @@ async function main() {
       open_ticket_count: open.length,
       actual_stages: open.map((t) => STAGE_LABEL_BY_ID[t.properties.hs_pipeline_stage] || t.properties.hs_pipeline_stage).join('; '),
       ticket_ids: open.map((t) => t.id).join('; '),
+      company_ids: active.map((m) => m.id).join('; '),
+      company_names: active.map((m) => m.name).join('; '),
       result: issues.length ? 'FAIL' : 'PASS',
       issues: issues.join(', '),
       company_urls: active.map((m) => companyUrl(m.id)).filter(Boolean).join(' '),
@@ -347,6 +352,18 @@ async function main() {
   }
   groupRows.sort((a, b) => a.group.localeCompare(b.group));
 
+  // 5c. The workflows that run this process
+  const WORKFLOW_IDS = ['1949527732', '1949531024', '1949530218'];
+  const workflows = [];
+  for (const id of WORKFLOW_IDS) {
+    try {
+      const f = await hs('GET', `/automation/v4/flows/${id}`);
+      workflows.push({ id, name: f.name, enabled: f.isEnabled, updated_at: f.updatedAt, enrollment: f.enrollmentCriteria?.type || '', url: PORTAL_ID ? `https://app.hubspot.com/workflows/${PORTAL_ID}/platform/flow/${id}/edit` : '' });
+    } catch (e) {
+      workflows.push({ id, name: '(could not read)', enabled: null, updated_at: '', enrollment: '', url: '' });
+    }
+  }
+
   // 6. Write outputs
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const orgCols = [
@@ -381,7 +398,7 @@ async function main() {
     tickets_on_inactive_companies: ticketRows.filter((r) => r.issues.includes('COMPANY_NOT_ACTIVE_BUT_TICKET_OPEN')).length,
   };
   fs.writeFileSync(path.join(OUT_DIR, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
-  fs.writeFileSync(path.join(OUT_DIR, 'results.json'), JSON.stringify({ summary, organizations: orgRows, tickets: ticketRows, groups: groupRows }, null, 2) + '\n');
+  fs.writeFileSync(path.join(OUT_DIR, 'results.json'), JSON.stringify({ summary, organizations: orgRows, tickets: ticketRows, groups: groupRows, workflows }, null, 2) + '\n');
   console.log(JSON.stringify(summary, null, 2));
   console.log(`\nWrote results to ${OUT_DIR}`);
 }
