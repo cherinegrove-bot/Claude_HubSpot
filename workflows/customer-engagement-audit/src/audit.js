@@ -395,6 +395,10 @@ async function main() {
   groupRows.sort((a, b) => a.group.localeCompare(b.group));
 
   // 5c. The workflows that run this process
+  // Ticket stages a workflow's "set property" steps move tickets to
+  const setStages = (f) => (f.actions || [])
+    .filter((a) => a.fields?.property_name === 'hs_pipeline_stage')
+    .map((a) => a.fields.value?.staticValue).filter(Boolean);
   // Days in each "go-live date is before N days ago" wait, in step order
   const waitDays = (f) => (f.actions || [])
     .filter((a) => a.fields?.event_filter_branches)
@@ -408,7 +412,16 @@ async function main() {
   for (const id of WORKFLOW_IDS) {
     try {
       const f = await hs('GET', `/automation/v4/flows/${id}`);
-      workflows.push({ id, name: f.name, enabled: f.isEnabled, updated_at: f.updatedAt, enrollment: f.enrollmentCriteria?.type || '', wait_days: waitDays(f), url: PORTAL_ID ? `https://app.hubspot.com/workflows/${PORTAL_ID}/platform/flow/${id}/edit` : '' });
+      // Lists the trigger depends on, with their filters
+      const listIds = [...new Set(JSON.stringify(f.enrollmentCriteria || {}).match(/"listId":"?\d+/g) || [])].map((m) => m.replace(/\D/g, ''));
+      const lists = [];
+      for (const listId of listIds) {
+        try {
+          const l = await hs('GET', `/crm/v3/lists/${listId}?includeFilters=true`);
+          lists.push({ id: listId, name: l.list?.name || '', filter_branch: l.list?.filterBranch || null });
+        } catch (e) { lists.push({ id: listId, name: '(could not read)', filter_branch: null }); }
+      }
+      workflows.push({ id, name: f.name, enabled: f.isEnabled, updated_at: f.updatedAt, enrollment: f.enrollmentCriteria?.type || '', wait_days: waitDays(f), enrollment_criteria: f.enrollmentCriteria || null, lists, sets_stages: setStages(f), url: PORTAL_ID ? `https://app.hubspot.com/workflows/${PORTAL_ID}/platform/flow/${id}/edit` : '' });
     } catch (e) {
       workflows.push({ id, name: '(could not read)', enabled: null, updated_at: '', enrollment: '', url: '' });
     }
