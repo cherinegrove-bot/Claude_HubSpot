@@ -33,7 +33,12 @@ const STAGE_LABEL_BY_ID = Object.fromEntries(Object.values(STAGES).map((s) => [s
 
 const COMPANY_STATUS_PROP = 'live'; // "Status": Yes = Live, No = Onboarding
 const STATUS_LABELS = { Yes: 'Live', No: 'Onboarding', Offboarding: 'Offboarding', Lost: 'Lost', 'On Hold': 'On Hold' };
-const IN_SCOPE_STATUSES = ['Yes', 'No'];
+// Offboarding still counts as Live: it needs a ticket in the stage for its
+// days live. Only Lost (and On Hold) companies are out of scope; a ticket
+// moves to "Lost Accounts" only when its companies are Lost.
+const LIVE_STATUSES = ['Yes', 'Offboarding'];
+const IN_SCOPE_STATUSES = ['Yes', 'No', 'Offboarding'];
+const isLive = (c) => LIVE_STATUSES.includes(c.status);
 const GO_LIVE_PROP = 'go_live_date'; // "Actual Go Live Date"
 const GROUP_PROP = 'association'; // "Facility Group Name" (enumeration)
 const PRIMARY_CONTACT_LABEL = { category: 'USER_DEFINED', typeId: 1 }; // company -> contact "Primary Contact"
@@ -149,7 +154,7 @@ const daysBetween = (fromYmd, toYmd) => Math.round((Date.parse(toYmd) - Date.par
 // started with a facility that has since gone Offboarding/Lost keeps its
 // original start date.
 function expectedStage(members, allMembers = members) {
-  const live = members.filter((c) => c.status === 'Yes');
+  const live = members.filter(isLive);
   if (live.length === 0) {
     return { stage: STAGES.ONBOARDING, basis: 'All companies Onboarding' };
   }
@@ -200,7 +205,7 @@ async function main() {
   const ticketPrimaryCompany = new Map([...(await batchAssociationsTyped('tickets', 'companies', tickets.map((t) => t.id))).entries()]
     .map(([tid, list]) => [tid, (list.find((a) => a.types.some((t) => t.category === 'HUBSPOT_DEFINED' && t.typeId === 26)) || {}).id || '']));
 
-  // Companies on tickets that are not in scope (Lost/Offboarding/etc.)
+  // Companies on tickets that are not in scope (Lost/On Hold)
   const companies = new Map();
   const addCompany = (c) =>
     companies.set(String(c.id), {
@@ -356,9 +361,10 @@ async function main() {
     const row = {
       organization: u.name,
       type: u.isGroup ? 'Facility Group' : 'Single Company',
-      segment: active.some((m) => m.status === 'Yes') ? 'Live' : 'Onboarding',
-      group_mix: !u.isGroup ? '' : active.every((m) => m.status === 'Yes') ? 'All Live' : active.every((m) => m.status === 'No') ? 'All Onboarding' : 'Live and Onboarding',
-      live_companies: active.filter((m) => m.status === 'Yes').length,
+      segment: active.some(isLive) ? 'Live' : 'Onboarding',
+      group_mix: !u.isGroup ? '' : active.every(isLive) ? 'All Live' : active.every((m) => m.status === 'No') ? 'All Onboarding' : 'Live and Onboarding',
+      live_companies: active.filter(isLive).length,
+      offboarding_companies: active.filter((m) => m.status === 'Offboarding').length,
       onboarding_companies: active.filter((m) => m.status === 'No').length,
       active_companies: active.length,
       companies: active.map((m) => `${m.name} [${STATUS_LABELS[m.status]}${m.goLive ? ` ${m.goLive}` : ''}]`).join('; '),
@@ -410,7 +416,7 @@ async function main() {
     const u = unitByGroup.get(opt.value);
     const members = u ? u.members : [];
     const by = (st) => members.filter((m) => m.status === st).length;
-    const live = by('Yes');
+    const live = by('Yes') + by('Offboarding');
     const onb = by('No');
     const openT = u ? [...u.tickets.values()].filter((t) => t.properties.hs_pipeline_stage !== STAGES.LOST.id) : [];
     const ticketsPerCompany = openT.map((t) => (ticketCompanies.get(t.id) || []).filter((id) => members.some((m) => m.id === id)).length);

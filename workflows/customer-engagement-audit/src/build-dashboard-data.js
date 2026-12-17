@@ -89,7 +89,7 @@ const ISSUE_TEXT = {
   TICKET_GOLIVE_DATE_MISMATCH: "Ticket's Account go-live date doesn't match the company",
   NO_COMPANY_ASSOCIATED: 'Ticket has no company associated',
   SPANS_MULTIPLE_ORGANIZATIONS: 'Ticket is on companies in more than one organization',
-  COMPANY_NOT_ACTIVE_BUT_TICKET_OPEN: 'Companies are Lost/Offboarding but ticket is still open',
+  COMPANY_NOT_ACTIVE_BUT_TICKET_OPEN: 'Companies are Lost (or On Hold) but ticket is still open',
 };
 const risks = [];
 let n = 0;
@@ -147,7 +147,7 @@ const STATUS_TEXT = {
   'All Live': 'Every company Live',
   'Live and Onboarding': 'Some Live, some Onboarding',
   'All Onboarding': 'Every company Onboarding',
-  'Not active': 'No Live or Onboarding companies (Lost, Offboarding, On Hold)',
+  'Not active': 'No Live, Offboarding or Onboarding companies (Lost, On Hold)',
   'No companies': 'No companies use this group name',
 };
 write('group_status.json', STATUS_ORDER.map((st) => {
@@ -293,7 +293,7 @@ for (const t of tickets) {
   }
   if (t.issues.includes('COMPANY_NOT_ACTIVE_BUT_TICKET_OPEN')) {
     addError({ category: 'Ticket on inactive company', ticket: t.ticket_subject, ticket_url: HS('0-5', t.ticket_id), company: t.company_names, company_url: HS('0-2', split(t.company_ids)[0]),
-      problem: 'All its companies are Lost, Offboarding or On Hold, but the ticket is still open.', fix: 'Move it to Lost Accounts.' });
+      problem: 'All its companies are Lost or On Hold, but the ticket is still open.', fix: 'If they are Lost, the Lost Accounts workflow should move it; otherwise move it to Lost Accounts by hand.' });
   }
 }
 // Workflow problems
@@ -312,7 +312,7 @@ const statusFilter = (w) => {
   (w.lists || []).forEach((l) => walk(l.filter_branch));
   return out;
 };
-const STATUS = { Yes: 'Live', No: 'Onboarding' };
+const STATUS = { Yes: 'Live', No: 'Onboarding', Offboarding: 'Offboarding' };
 // Ticket Create is manual enrollment by choice, so that is not flagged.
 if (createWf.link_after_wait === false) {
   addError({ severity: 'Workflow', category: 'Workflow logic', ticket: createWf.name, ticket_url: createWf.url,
@@ -342,8 +342,8 @@ if (createWf.id && badCopies.length) {
 }
 if (!lostWf.id) {
   addError({ severity: 'Workflow', category: 'Workflow gap', ticket: 'No workflow',
-    problem: 'Nothing moves a ticket to "Lost Accounts" when its companies become Lost or Offboarding.',
-    fix: 'Add a step, or a workflow, for Status changes to Lost or Offboarding.' });
+    problem: 'Nothing moves a ticket to "Lost Accounts" when its companies become Lost.',
+    fix: 'Add a step, or a workflow, for Status changes to Lost.' });
 } else {
   const active = statusFilter(lostWf).filter((v) => STATUS[v]);
   if (active.length) addError({ severity: 'Workflow', category: 'Workflow logic', ticket: lostWf.name, ticket_url: lostWf.url,
