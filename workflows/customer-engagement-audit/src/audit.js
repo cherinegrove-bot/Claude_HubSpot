@@ -139,17 +139,22 @@ const toDate = (v) => (v ? new Date(isNaN(v) ? v : Number(v)).toISOString().slic
 const daysBetween = (fromYmd, toYmd) => Math.round((Date.parse(toYmd) - Date.parse(fromYmd)) / 86400000);
 
 /** Expected stage for an organization (single company or whole group). */
-function expectedStage(members) {
+// `members` are the Onboarding/Live companies (they decide Live vs Onboarding);
+// `allMembers` is every company in the organization, any status. The go-live
+// date that drives the stage is the earliest of ALL of them, so a group that
+// started with a facility that has since gone Offboarding/Lost keeps its
+// original start date.
+function expectedStage(members, allMembers = members) {
   const live = members.filter((c) => c.status === 'Yes');
   if (live.length === 0) {
     return { stage: STAGES.ONBOARDING, basis: 'All companies Onboarding' };
   }
-  const dated = live.filter((c) => c.goLive).sort((a, b) => a.goLive.localeCompare(b.goLive));
+  const dated = allMembers.filter((c) => c.goLive).sort((a, b) => a.goLive.localeCompare(b.goLive));
   if (dated.length === 0) {
     return { stage: null, basis: 'Live but no Actual Go Live Date' };
   }
   const goLive = dated[0].goLive; // earliest go-live in the group = start of the relationship
-  const basis = `Go-live ${goLive}${members.length > 1 ? ` (earliest in group: ${dated[0].name})` : ''}`;
+  const basis = `Go-live ${goLive}${allMembers.length > 1 ? ` (earliest in group: ${dated[0].name}${dated[0].status !== 'Yes' ? `, ${STATUS_LABELS[dated[0].status] || dated[0].status}` : ''})` : ''}`;
   const days = daysBetween(goLive, AS_OF);
   if (days <= UNDER_6M_MAX_DAYS) return { stage: STAGES.UNDER_6M, basis, goLive };
   if (days <= UNDER_1Y_MAX_DAYS) return { stage: STAGES.UNDER_1Y, basis, goLive };
@@ -285,7 +290,7 @@ async function main() {
   for (const u of units.values()) {
     const active = u.members.filter((m) => IN_SCOPE_STATUSES.includes(m.status));
     if (active.length === 0) continue;
-    const exp = expectedStage(active);
+    const exp = expectedStage(active, u.members);
     const open = [...u.tickets.values()].filter((t) => t.properties.hs_pipeline_stage !== STAGES.LOST.id);
     const issues = [];
     if (open.length === 0) issues.push('MISSING_TICKET');
