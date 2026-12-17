@@ -233,29 +233,31 @@ for (const o of organizations) {
 // Workflows the checks below refer to
 const wf = (id) => workflows.find((w) => w.id === id) || {};
 const createWf = wf('1949527732'); const moveWf = wf('1949530218'); const contactWf = wf('1954264917');
-// Contacts: every ticket needs at least one contact (Primary Contact preferred)
+// Contacts: every ticket needs a contact, and only contacts labelled
+// "Primary Contact" or "Owner" on the company belong on it.
 for (const o of organizations) {
   const tid = split(o.ticket_ids)[0];
   const tName = tid ? ticketById.get(tid)?.ticket_subject || tid : '';
   const company = split(o.company_names).slice(0, 3).join(', ') + (split(o.company_names).length > 3 ? ', …' : '');
+  const base = { organization: o.organization, ticket: tName, ticket_url: HS('0-5', tid), company, company_url: HS('0-2', split(o.company_ids)[0]) };
   if (o.contact_result === 'TICKET_HAS_NO_CONTACT') {
-    const ids = split(o.suggested_contact_ids); const names = [...new Set(split(o.suggested_contacts))];
-    const primary = o.suggested_is_primary === 'Yes';
-    addError({
-      category: 'Ticket has no contact', organization: o.organization,
-      ticket: tName, ticket_url: HS('0-5', tid), company, company_url: HS('0-2', split(o.company_ids)[0]),
-      contact: names[0] || '', contact_url: HS('0-1', ids[0]),
-      problem: 'The ticket has no contact associated, although the company has contacts.' + (contactWf.enabled ? ' The ticket-contact workflow should have added one.' : ''),
-      fix: (primary ? `Associate ${names.join(' / ')} (the company's Primary Contact).` : `Associate a contact from the company, e.g. ${names.join(' or ')}.`) + (contactWf.enabled ? ' If this keeps happening, check the ticket is enrolled in the ticket-contact workflow.' : ''),
-    });
+    const ids = split(o.suggested_contact_ids); const names = split(o.suggested_contacts);
+    ids.forEach((cid, i) => addError({ ...base, category: 'Ticket has no contact',
+      contact: names[i] || cid, contact_url: HS('0-1', cid),
+      problem: `The ticket has no contact. ${names[i] || 'This contact'} is a Primary Contact or Owner on the company.`,
+      fix: `Associate ${names[i] || 'this contact'} with the ticket.` + (contactWf.enabled ? '' : ' (The ticket-contact workflow is off, so nothing adds it automatically.)') }));
   }
-  if (o.contact_result === 'NO_CONTACT_ON_COMPANY') {
-    addError({
-      category: 'Ticket has no contact', organization: o.organization,
-      ticket: tName, ticket_url: HS('0-5', tid), company, company_url: HS('0-2', split(o.company_ids)[0]),
-      problem: 'The ticket has no contact, and ' + (o.type === 'Facility Group' ? 'no company in the group has' : 'the company has') + (o.type === 'Facility Group' ? ' any contacts either.' : ' no contacts either.') + ' This stays flagged until a contact is added.',
-      fix: 'Add the right contact to the company (ideally labelled "Primary Contact").' + (contactWf.enabled ? ' The ticket-contact workflow then adds it to the ticket; if not, add it by hand.' : ' Then add it to the ticket.'),
-    });
+  if (o.contact_result === 'NO_PRIMARY_OR_OWNER_ON_COMPANY') {
+    addError({ ...base, category: 'No Primary Contact or Owner',
+      problem: 'The ticket has no contact, and ' + (o.type === 'Facility Group' ? 'no company in the group has' : 'the company has no') + ' contact labelled "Primary Contact" or "Owner". This stays flagged until one is set.',
+      fix: 'Label the right contact "Primary Contact" or "Owner" on the company, then associate them with the ticket.' });
+  }
+  if (o.contact_result === 'WRONG_CONTACT_ON_TICKET') {
+    const ids = split(o.wrong_contact_ids); const names = split(o.wrong_contacts);
+    ids.forEach((cid, i) => addError({ ...base, category: 'Wrong contact on ticket',
+      contact: names[i] || cid, contact_url: HS('0-1', cid),
+      problem: `${names[i] || 'This contact'} is on the ticket but is not a Primary Contact or Owner on the company.`,
+      fix: 'Remove this contact from the ticket.' + (o.allowed_contacts ? ` Keep ${o.allowed_contacts}.` : '') }));
   }
 }
 
@@ -311,7 +313,7 @@ if (moveWf.enabled === false) addError({ severity: 'Workflow', category: 'Workfl
 const moveWaits = moveWf.wait_days || [];
 if (moveWaits.length && (moveWaits[0] !== 182 || moveWaits[moveWaits.length - 1] !== 365)) {
   addError({ severity: 'Workflow', category: 'Workflow logic', ticket: moveWf.name || 'Customer Engagement Ticket | Move Live Stages', ticket_url: moveWf.url,
-    problem: `Its waits are "go-live more than ${moveWaits.join(' / ')} days ago". They should be 182 days (to "Accounts below 1 year") and then 365 days (to "1 Year Plus").`,
+    problem: `It moves tickets ${moveWaits.join(' / ')} days after go-live. It should be 182 days (to "Accounts below 1 year") and then 365 days (to "1 Year Plus").`,
     fix: 'Set the first wait to 182 days and the second to 365 days.' });
 }
 const copies = createWf.contact_copy_types || [];
@@ -321,12 +323,11 @@ if (contactWf.id && contactWf.enabled === false) {
 }
 // The ticket-contact workflow adds Primary Contact > Contact with Primary Company > any contact
 // after creation, so the Create workflow's own contact copying only matters without it.
-if (createWf.id && !copies.includes('USER_DEFINED:1') && !(contactWf.id && contactWf.enabled)) {
+const badCopies = copies.filter((c) => !['USER_DEFINED:1', 'USER_DEFINED:3'].includes(c));
+if (createWf.id && badCopies.length) {
   addError({ severity: 'Workflow', category: 'Workflow logic', ticket: createWf.name, ticket_url: createWf.url,
-    problem: copies.length
-      ? `When it creates a ticket, it only copies contacts with the ${copies.includes('HUBSPOT_DEFINED:2') ? '"Contact with Primary Company"' : copies.join(', ')} association. A company without one gets a ticket with no contact, and the preferred "Primary Contact" is not used.`
-      : 'When it creates a ticket, it copies no contacts, so every new ticket starts with no contact.',
-    fix: 'Also copy the company\'s "Primary Contact" association (and keep a fallback so the ticket always gets a contact).' });
+    problem: `When it creates a ticket, it also copies contacts with association ${badCopies.join(', ')}. Only "Primary Contact" and "Owner" contacts belong on the ticket.`,
+    fix: 'Copy only the "Primary Contact" and "Owner" associations.' });
 }
 if (!lostWf.id) {
   addError({ severity: 'Workflow', category: 'Workflow gap', ticket: 'No workflow',
@@ -347,8 +348,8 @@ const stageChanges = [];
 for (const o of organizations.filter((x) => x.segment === 'Live' && x.days_since_go_live !== '' && x.result === 'PASS')) {
   const d = Number(o.days_since_go_live);
   let next = null;
-  if (d >= 153 && d <= 182) next = ['Accounts below 1 year', 183 - d];
-  if (d >= 336 && d <= 365) next = ['1 Year Plus', 366 - d];
+  if (d >= 152 && d <= 181) next = ['Accounts below 1 year', 182 - d];
+  if (d >= 335 && d <= 364) next = ['1 Year Plus', 365 - d];
   if (!next) continue;
   const tid = split(o.ticket_ids)[0];
   stageChanges.push({
@@ -368,10 +369,10 @@ write('errors.json', errors);
 const CAT_ORDER = [...new Set(errors.map((r) => r.category))];
 write('error_categories.json', CAT_ORDER.map((c) => ({ category: c, severity: errors.find((r) => r.category === c).severity, items: errors.filter((r) => r.category === c).length })));
 write('contact_summary.json', [
-  { key: 'ok', label: 'Ticket has a contact', organizations: organizations.filter((o) => o.contact_result === 'OK').length },
-  { key: 'primary', label: '… of which the Primary Contact', organizations: organizations.filter((o) => o.contact_result === 'OK' && o.primary_on_ticket === 'Yes').length },
-  { key: 'missing', label: 'Ticket has no contact', organizations: organizations.filter((o) => ['TICKET_HAS_NO_CONTACT', 'NO_CONTACT_ON_COMPANY'].includes(o.contact_result)).length },
-  { key: 'none', label: 'No contact on the company either', organizations: organizations.filter((o) => o.contact_result === 'NO_CONTACT_ON_COMPANY').length },
+  { key: 'ok', label: 'Ticket has the right contacts', organizations: organizations.filter((o) => o.contact_result === 'OK').length },
+  { key: 'missing', label: 'Ticket has no contact', organizations: organizations.filter((o) => ['TICKET_HAS_NO_CONTACT', 'NO_PRIMARY_OR_OWNER_ON_COMPANY'].includes(o.contact_result)).length },
+  { key: 'none', label: 'No Primary Contact or Owner on the company', organizations: organizations.filter((o) => o.contact_result === 'NO_PRIMARY_OR_OWNER_ON_COMPANY').length },
+  { key: 'wrong', label: 'Ticket has a contact that is not Primary or Owner', organizations: organizations.filter((o) => o.contact_result === 'WRONG_CONTACT_ON_TICKET').length },
   { key: 'noticket', label: 'No ticket to check', organizations: organizations.filter((o) => o.contact_result === 'NO_TICKET').length },
 ]);
 write('error_summary.json', ['Error', 'Workflow'].map((sev) => ({ severity: sev, items: errors.filter((r) => r.severity === sev).length })));
@@ -384,7 +385,7 @@ write('organizations.json', organizations.map((o) => ({
   companies: Number(o.live_companies) + Number(o.onboarding_companies), go_live_basis: o.expected_basis,
   days_live: o.days_since_go_live === '' ? null : o.days_since_go_live,
   group_mix: o.group_mix || '', ticket_ids: o.ticket_ids, company_ids: o.company_ids,
-  contact_result: { OK: 'OK', TICKET_HAS_NO_CONTACT: 'No contact on ticket', NO_CONTACT_ON_COMPANY: 'No contact on ticket or company', NO_TICKET: 'No ticket' }[o.contact_result] || '',
+  contact_result: { OK: 'OK', TICKET_HAS_NO_CONTACT: 'No contact on ticket', NO_PRIMARY_OR_OWNER_ON_COMPANY: 'No Primary/Owner on company', WRONG_CONTACT_ON_TICKET: 'Wrong contact on ticket', NO_TICKET: 'No ticket' }[o.contact_result] || '',
   primary_contacts: o.primary_contacts || '',
   ticket_contacts: o.ticket_contacts || '',
   link: HS('0-2', split(o.company_ids)[0]),

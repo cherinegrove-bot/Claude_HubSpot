@@ -37,13 +37,17 @@ const IN_SCOPE_STATUSES = ['Yes', 'No'];
 const GO_LIVE_PROP = 'go_live_date'; // "Actual Go Live Date"
 const GROUP_PROP = 'association'; // "Facility Group Name" (enumeration)
 const PRIMARY_CONTACT_LABEL = { category: 'USER_DEFINED', typeId: 1 }; // company -> contact "Primary Contact"
+const OWNER_CONTACT_LABEL = { category: 'USER_DEFINED', typeId: 3 }; // company -> contact "Owner"
+// Only contacts with one of these labels on the company belong on the ticket.
+const TICKET_CONTACT_LABELS = [PRIMARY_CONTACT_LABEL, OWNER_CONTACT_LABEL];
 const TICKET_GROUP_PROP = 'facility_group_id'; // Ticket: copied from the company's Facility Group Name
 const TICKET_GOLIVE_PROP = 'account_golive_date'; // Ticket: "Account go-live date"
 
-// Stage cut-offs, in days since Actual Go Live Date, matching the
-// "Customer Engagement Ticket Create" workflow (182 days / 365 days).
-const UNDER_6M_MAX_DAYS = 182;
-const UNDER_1Y_MAX_DAYS = 365;
+// Stage cut-offs, in days since Actual Go Live Date.
+// Day boundaries, as Move Live Stages applies them: a ticket moves to "Accounts
+// below 1 year" 182 days after go-live and to "1 Year Plus" 365 days after.
+const UNDER_6M_MAX_DAYS = 181;
+const UNDER_1Y_MAX_DAYS = 364;
 
 const API = 'https://api.hubapi.com';
 const PORTAL_ID = process.env.HUBSPOT_PORTAL_ID || '';
@@ -274,13 +278,19 @@ async function main() {
   // 4b. Contacts: each ticket must have at least one contact. The company's
   //     "Primary Contact" (company -> contact label USER_DEFINED 1) is preferred.
   const activeCompanyIds = [...units.values()].flatMap((u) => u.members.filter((m) => IN_SCOPE_STATUSES.includes(m.status)).map((m) => m.id));
-  const companyContacts = await batchAssociationsTyped('companies', 'contacts', activeCompanyIds);
+  // Contacts of every company in each organization (any status), so a group's
+  // Primary/Owner on an Offboarding or Lost sibling still counts.
+  const allMemberIds = [...new Set([...units.values()].flatMap((u) => u.members.map((m) => m.id)))];
+  const companyContacts = await batchAssociationsTyped('companies', 'contacts', allMemberIds);
   const ticketContacts = await batchAssociations('tickets', 'contacts', tickets.map((t) => t.id));
   const primaryContactsOf = (companyId) => (companyContacts.get(companyId) || [])
     .filter((a) => a.types.some((t) => t.category === PRIMARY_CONTACT_LABEL.category && t.typeId === PRIMARY_CONTACT_LABEL.typeId))
     .map((a) => a.id);
   const anyContactsOf = (companyId) => (companyContacts.get(companyId) || []).map((a) => a.id);
-  const contactIds = [...new Set([...activeCompanyIds.flatMap(anyContactsOf), ...[...ticketContacts.values()].flat()])];
+  const allowedContactsOf = (companyId) => (companyContacts.get(companyId) || [])
+    .filter((a) => a.types.some((t) => TICKET_CONTACT_LABELS.some((l) => t.category === l.category && t.typeId === l.typeId)))
+    .map((a) => a.id);
+  const contactIds = [...new Set([...allMemberIds.flatMap(allowedContactsOf), ...activeCompanyIds.flatMap(anyContactsOf), ...[...ticketContacts.values()].flat()])];
   const contactName = new Map((await batchRead('contacts', contactIds, ['firstname', 'lastname', 'email']))
     .map((c) => [String(c.id), [c.properties.firstname, c.properties.lastname].filter(Boolean).join(' ') || c.properties.email || `Contact ${c.id}`]));
 
@@ -318,16 +328,19 @@ async function main() {
     }
 
     // Contact check (kept apart from the ticket/stage result): the ticket must
-    // have at least one contact. The company's "Primary Contact" is the
-    // preferred one to add when it is set; otherwise any contact of the company.
+    // have at least one contact, and only contacts labelled "Primary Contact"
+    // or "Owner" on one of the organization's companies belong on it.
     const primaryIds = [...new Set(active.flatMap((m) => primaryContactsOf(m.id)))];
+    const allowedIds = [...new Set(u.members.flatMap((m) => allowedContactsOf(m.id)))];
     const companyContactIds = [...new Set(active.flatMap((m) => anyContactsOf(m.id)))];
     const onTicket = new Set(open.flatMap((t) => ticketContacts.get(t.id) || []));
-    const missingContacts = primaryIds.filter((id) => !onTicket.has(id));
-    const suggested = primaryIds.length ? primaryIds : companyContactIds.slice(0, 3);
+    const missingContacts = allowedIds.filter((id) => !onTicket.has(id));
+    const wrongContacts = [...onTicket].filter((id) => !allowedIds.includes(id));
+    const suggested = allowedIds;
     let contactResult = 'OK';
     if (open.length === 0) contactResult = 'NO_TICKET';
-    else if (onTicket.size === 0) contactResult = companyContactIds.length ? 'TICKET_HAS_NO_CONTACT' : 'NO_CONTACT_ON_COMPANY';
+    else if (wrongContacts.length) contactResult = 'WRONG_CONTACT_ON_TICKET';
+    else if (onTicket.size === 0) contactResult = allowedIds.length ? 'TICKET_HAS_NO_CONTACT' : 'NO_PRIMARY_OR_OWNER_ON_COMPANY';
     const row = {
       organization: u.name,
       type: u.isGroup ? 'Facility Group' : 'Single Company',
@@ -354,6 +367,9 @@ async function main() {
       suggested_contact_ids: suggested.join('; '),
       suggested_contacts: suggested.map((id) => contactName.get(id) || id).join('; '),
       suggested_is_primary: primaryIds.length ? 'Yes' : 'No',
+      wrong_contact_ids: wrongContacts.join('; '),
+      wrong_contacts: wrongContacts.map((id) => contactName.get(id) || id).join('; '),
+      allowed_contacts: allowedIds.map((id) => contactName.get(id) || id).join('; '),
       companies_without_primary_contact: active.filter((m) => primaryContactsOf(m.id).length === 0).map((m) => m.name).join('; '),
       open_ticket_count: open.length,
       actual_stages: open.map((t) => STAGE_LABEL_BY_ID[t.properties.hs_pipeline_stage] || t.properties.hs_pipeline_stage).join('; '),
@@ -447,7 +463,8 @@ async function main() {
           .map((x) => x.operation?.timePoint?.offset?.days).filter((d) => typeof d === 'number').map((d) => Math.abs(d));
       }
       if (a.fields?.date?.propertyName === TICKET_GOLIVE_PROP && a.fields.delta !== undefined) {
-        return [Math.round(Number(a.fields.delta) * (UNIT_MIN[a.fields.time_unit] || 1) / 1440)];
+        const tod = a.fields.time_of_day ? a.fields.time_of_day.hour * 60 + (a.fields.time_of_day.minute || 0) : 0;
+        return [Math.ceil((Number(a.fields.delta) * (UNIT_MIN[a.fields.time_unit] || 1) + tod) / 1440)];
       }
       return [];
     });
@@ -502,7 +519,8 @@ async function main() {
     tickets_with_contact: orgRows.filter((r) => r.contact_result === 'OK').length,
     tickets_with_primary_contact: orgRows.filter((r) => r.contact_result === 'OK' && r.primary_on_ticket === 'Yes').length,
     ticket_has_no_contact: orgRows.filter((r) => r.contact_result === 'TICKET_HAS_NO_CONTACT').length,
-    no_contact_on_company: orgRows.filter((r) => r.contact_result === 'NO_CONTACT_ON_COMPANY').length,
+    no_primary_or_owner_on_company: orgRows.filter((r) => r.contact_result === 'NO_PRIMARY_OR_OWNER_ON_COMPANY').length,
+    wrong_contact_on_ticket: orgRows.filter((r) => r.contact_result === 'WRONG_CONTACT_ON_TICKET').length,
     tickets_total: tickets.length,
     tickets_no_company: ticketRows.filter((r) => r.issues.includes('NO_COMPANY_ASSOCIATED')).length,
     tickets_spanning_orgs: ticketRows.filter((r) => r.issues.includes('SPANS_MULTIPLE_ORGANIZATIONS')).length,

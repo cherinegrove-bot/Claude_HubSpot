@@ -1,0 +1,2546 @@
+[
+ {
+  "ticket_id": "52545793550",
+  "ticket": "Integrity Storage - Kearney Storage (CE)",
+  "contact_id": "220973734924",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "52366839130"
+  ]
+ },
+ {
+  "ticket_id": "52559925296",
+  "ticket": "Sam's Storage (CE)",
+  "contact_id": "253240905032",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "26154884974"
+  ]
+ },
+ {
+  "ticket_id": "52545482054",
+  "ticket": "Hey, Store IT! (CE)",
+  "contact_id": "221183046666",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "53422308672"
+  ]
+ },
+ {
+  "ticket_id": "52553205294",
+  "ticket": "Cache Plus Storage (CE)",
+  "contact_id": "149306285410",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "36782779305"
+  ]
+ },
+ {
+  "ticket_id": "52553205294",
+  "ticket": "Cache Plus Storage (CE)",
+  "contact_id": "181080417454",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "36782779305"
+  ]
+ },
+ {
+  "ticket_id": "52553205294",
+  "ticket": "Cache Plus Storage (CE)",
+  "contact_id": "212805854351",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "36782779305"
+  ]
+ },
+ {
+  "ticket_id": "52555681172",
+  "ticket": "Capitol Mini Storage WV (CE)",
+  "contact_id": "116135332104",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "43048922158"
+  ]
+ },
+ {
+  "ticket_id": "52555681172",
+  "ticket": "Capitol Mini Storage WV (CE)",
+  "contact_id": "253950302122",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "43048922158"
+  ]
+ },
+ {
+  "ticket_id": "52549643664",
+  "ticket": "SIMS Self Storage (CE)",
+  "contact_id": "226304750516",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "54454989239"
+  ]
+ },
+ {
+  "ticket_id": "52549643664",
+  "ticket": "SIMS Self Storage (CE)",
+  "contact_id": "227171435150",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "54454989239"
+  ]
+ },
+ {
+  "ticket_id": "52564880527",
+  "ticket": "Resolute Storage (CE)",
+  "contact_id": "248913299589",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "58582577968"
+  ]
+ },
+ {
+  "ticket_id": "52556610574",
+  "ticket": "Store and More Titusville - Website Only (CE)",
+  "contact_id": "102504842242",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "30438842786"
+  ]
+ },
+ {
+  "ticket_id": "52556610574",
+  "ticket": "Store and More Titusville - Website Only (CE)",
+  "contact_id": "224322335873",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "30438842786"
+  ]
+ },
+ {
+  "ticket_id": "52541611390",
+  "ticket": "49 Self Storage (CE)",
+  "contact_id": "156188944223",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "38125576709"
+  ]
+ },
+ {
+  "ticket_id": "52541611390",
+  "ticket": "49 Self Storage (CE)",
+  "contact_id": "220973532330",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "38125576709"
+  ]
+ },
+ {
+  "ticket_id": "52544090669",
+  "ticket": "Lake Robinson Storage (CE)",
+  "contact_id": "211340441009",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "30276986229"
+  ]
+ },
+ {
+  "ticket_id": "52573895302",
+  "ticket": "MorStor Storage (CE)",
+  "contact_id": "166594216502",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "49104631707"
+  ]
+ },
+ {
+  "ticket_id": "52563641733",
+  "ticket": "Big Dons Boat and Vehicle Storage (CE)",
+  "contact_id": "214210301497",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "30378688775"
+  ]
+ },
+ {
+  "ticket_id": "52553359797",
+  "ticket": "Mountain Timber Storage (formerly A & A Storage) (CE)",
+  "contact_id": "229708498012",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "54914620577"
+  ]
+ },
+ {
+  "ticket_id": "52553359797",
+  "ticket": "Mountain Timber Storage (formerly A & A Storage) (CE)",
+  "contact_id": "235003094408",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "54914620577"
+  ]
+ },
+ {
+  "ticket_id": "52542541741",
+  "ticket": "Rexford Self Storage (CE)",
+  "contact_id": "86752985703",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "23426349703"
+  ]
+ },
+ {
+  "ticket_id": "52542541741",
+  "ticket": "Rexford Self Storage (CE)",
+  "contact_id": "125798159439",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "23426349703"
+  ]
+ },
+ {
+  "ticket_id": "52542541741",
+  "ticket": "Rexford Self Storage (CE)",
+  "contact_id": "133638094903",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "23426349703"
+  ]
+ },
+ {
+  "ticket_id": "52577610798",
+  "ticket": "Meadowood II Self-Storage (CE)",
+  "contact_id": "61372510765",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "29900266122"
+  ]
+ },
+ {
+  "ticket_id": "52577610798",
+  "ticket": "Meadowood II Self-Storage (CE)",
+  "contact_id": "81923634547",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "29900266122"
+  ]
+ },
+ {
+  "ticket_id": "52577610798",
+  "ticket": "Meadowood II Self-Storage (CE)",
+  "contact_id": "137992184989",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "29900266122"
+  ]
+ },
+ {
+  "ticket_id": "52567823011",
+  "ticket": "Hollywood Storage (CE)",
+  "contact_id": "107051",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "30451793802"
+  ]
+ },
+ {
+  "ticket_id": "52567823011",
+  "ticket": "Hollywood Storage (CE)",
+  "contact_id": "107802946832",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "30451793802"
+  ]
+ },
+ {
+  "ticket_id": "52552121216",
+  "ticket": "Big Brown Storage, LLC (CE)",
+  "contact_id": "110941596819",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "34809896475"
+  ]
+ },
+ {
+  "ticket_id": "52552121216",
+  "ticket": "Big Brown Storage, LLC (CE)",
+  "contact_id": "112768524587",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "34809896475"
+  ]
+ },
+ {
+  "ticket_id": "52552121216",
+  "ticket": "Big Brown Storage, LLC (CE)",
+  "contact_id": "130449951027",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "34809896475"
+  ]
+ },
+ {
+  "ticket_id": "52567977139",
+  "ticket": "Securely Storage (CE)",
+  "contact_id": "221384020028",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "53945562740"
+  ]
+ },
+ {
+  "ticket_id": "52553669537",
+  "ticket": "R and R Storage & RV (CE)",
+  "contact_id": "205618850630",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "52491065639"
+  ]
+ },
+ {
+  "ticket_id": "52553669537",
+  "ticket": "R and R Storage & RV (CE)",
+  "contact_id": "205765227068",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "52491065639"
+  ]
+ },
+ {
+  "ticket_id": "52559306571",
+  "ticket": "Highway 19 Storage (CE)",
+  "contact_id": "263733297812",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "61999024510"
+  ]
+ },
+ {
+  "ticket_id": "52545018897",
+  "ticket": "Integrity Storage - Kearney Storage Downtown (CE)",
+  "contact_id": "220973609547",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "53213546909"
+  ]
+ },
+ {
+  "ticket_id": "52545018897",
+  "ticket": "Integrity Storage - Kearney Storage Downtown (CE)",
+  "contact_id": "227575547568",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "53213546909"
+  ]
+ },
+ {
+  "ticket_id": "52537740977",
+  "ticket": "Milaca Secure Storage (CE)",
+  "contact_id": "230638943158",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "53810754142"
+  ]
+ },
+ {
+  "ticket_id": "52537740977",
+  "ticket": "Milaca Secure Storage (CE)",
+  "contact_id": "255397594715",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "53810754142"
+  ]
+ },
+ {
+  "ticket_id": "52574515011",
+  "ticket": "Fort Pierce Storage & RV Parking (CE)",
+  "contact_id": "254971224222",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "59683795895"
+  ]
+ },
+ {
+  "ticket_id": "52546413094",
+  "ticket": "Monarch Storage (CE)",
+  "contact_id": "239813366675",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "57246433280"
+  ]
+ },
+ {
+  "ticket_id": "52548869771",
+  "ticket": "Prestige Self Storage (CE)",
+  "contact_id": "133990136718",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "33086657085"
+  ]
+ },
+ {
+  "ticket_id": "52561473281",
+  "ticket": "51 Storage Center (CE)",
+  "contact_id": "227385973339",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "58478756215"
+  ]
+ },
+ {
+  "ticket_id": "52562711645",
+  "ticket": "Center Point Self Storage (CE)",
+  "contact_id": "208053887023",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "53605695021"
+  ]
+ },
+ {
+  "ticket_id": "52562711645",
+  "ticket": "Center Point Self Storage (CE)",
+  "contact_id": "211094183814",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "53605695021"
+  ]
+ },
+ {
+  "ticket_id": "52562711645",
+  "ticket": "Center Point Self Storage (CE)",
+  "contact_id": "213519656843",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "53605695021"
+  ]
+ },
+ {
+  "ticket_id": "52562711645",
+  "ticket": "Center Point Self Storage (CE)",
+  "contact_id": "221183033856",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "53605695021"
+  ]
+ },
+ {
+  "ticket_id": "52553979009",
+  "ticket": "Green Valley Covered RV & Storage (CE)",
+  "contact_id": "245078267275",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "58543606921"
+  ]
+ },
+ {
+  "ticket_id": "52553979009",
+  "ticket": "Green Valley Covered RV & Storage (CE)",
+  "contact_id": "250090592022",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "58543606921"
+  ]
+ },
+ {
+  "ticket_id": "52561473282",
+  "ticket": "Meridian Storage (CE)",
+  "contact_id": "92420863753",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "55013795376"
+  ]
+ },
+ {
+  "ticket_id": "52561473282",
+  "ticket": "Meridian Storage (CE)",
+  "contact_id": "216217546254",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "55013795376"
+  ]
+ },
+ {
+  "ticket_id": "52548559624",
+  "ticket": "Self Storage On The Levee (CE)",
+  "contact_id": "173877878847",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "35486182779"
+  ]
+ },
+ {
+  "ticket_id": "52545329189",
+  "ticket": "Raymond Clinton Mini Storage (CE)",
+  "contact_id": "97461889586",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "38958261120"
+  ]
+ },
+ {
+  "ticket_id": "52545329189",
+  "ticket": "Raymond Clinton Mini Storage (CE)",
+  "contact_id": "99639354635",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "38958261120"
+  ]
+ },
+ {
+  "ticket_id": "52559616066",
+  "ticket": "Secure Self Storage (CE)",
+  "contact_id": "254138972589",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "33708487948"
+  ]
+ },
+ {
+  "ticket_id": "52567668806",
+  "ticket": "All Storage of Elk Grove (CE)",
+  "contact_id": "79054090270",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "26139882906"
+  ]
+ },
+ {
+  "ticket_id": "52538669195",
+  "ticket": "State Storage Group - Patriot State Storage (CE)",
+  "contact_id": "127101550475",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "52065559690"
+  ]
+ },
+ {
+  "ticket_id": "52538669195",
+  "ticket": "State Storage Group - Patriot State Storage (CE)",
+  "contact_id": "193615152905",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "52065559690"
+  ]
+ },
+ {
+  "ticket_id": "52538669195",
+  "ticket": "State Storage Group - Patriot State Storage (CE)",
+  "contact_id": "217696360852",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "52065559690"
+  ]
+ },
+ {
+  "ticket_id": "52555527691",
+  "ticket": "Atlas Self Storage (CE)",
+  "contact_id": "238294883749",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "58565314447"
+  ]
+ },
+ {
+  "ticket_id": "52545638520",
+  "ticket": "RS Park Place (CE)",
+  "contact_id": "165992773997",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "43414003754"
+  ]
+ },
+ {
+  "ticket_id": "52566429303",
+  "ticket": "DocStorageTX (CE)",
+  "contact_id": "73325802497",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "30287499327"
+  ]
+ },
+ {
+  "ticket_id": "52543935036",
+  "ticket": "Bob\u2019s Self Storage (CE)",
+  "contact_id": "219575918626",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "26153652860"
+  ]
+ },
+ {
+  "ticket_id": "52538669196",
+  "ticket": "Evergreen Outdoor Storage (CE)",
+  "contact_id": "90029578681",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "52743997729"
+  ]
+ },
+ {
+  "ticket_id": "52538669196",
+  "ticket": "Evergreen Outdoor Storage (CE)",
+  "contact_id": "201504435321",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "52743997729"
+  ]
+ },
+ {
+  "ticket_id": "52546567334",
+  "ticket": "TrueNorth Storage (CE)",
+  "contact_id": "183574507690",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "47355632722"
+  ]
+ },
+ {
+  "ticket_id": "52556456818",
+  "ticket": "Lily's Lockers Lexington - Self Storage (formerly Edmund Self Storage) (CE)",
+  "contact_id": "172617804678",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "43489192982"
+  ]
+ },
+ {
+  "ticket_id": "52541766993",
+  "ticket": "Port Allen Boat and RV Storage (CE)",
+  "contact_id": "220974022678",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "54700810408"
+  ]
+ },
+ {
+  "ticket_id": "52566894259",
+  "ticket": "MWB Storage Solutions (CE)",
+  "contact_id": "197526569656",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "51117336502"
+  ]
+ },
+ {
+  "ticket_id": "52566894259",
+  "ticket": "MWB Storage Solutions (CE)",
+  "contact_id": "201060407890",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "51117336502"
+  ]
+ },
+ {
+  "ticket_id": "52566894259",
+  "ticket": "MWB Storage Solutions (CE)",
+  "contact_id": "201478129432",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "51117336502"
+  ]
+ },
+ {
+  "ticket_id": "52551347206",
+  "ticket": "Mendon Secure Storage (CE)",
+  "contact_id": "161380406862",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "40938715801"
+  ]
+ },
+ {
+  "ticket_id": "52568906911",
+  "ticket": "Finish Line Self Storage (CE)",
+  "contact_id": "254533058477",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "59101446751"
+  ]
+ },
+ {
+  "ticket_id": "52568906911",
+  "ticket": "Finish Line Self Storage (CE)",
+  "contact_id": "254546805841",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "59101446751"
+  ]
+ },
+ {
+  "ticket_id": "52568906911",
+  "ticket": "Finish Line Self Storage (CE)",
+  "contact_id": "256564761663",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "59101446751"
+  ]
+ },
+ {
+  "ticket_id": "52539599635",
+  "ticket": "Fowler & Co Storage (formerly Cornerstone) (CE)",
+  "contact_id": "148265576086",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "54941325958"
+  ]
+ },
+ {
+  "ticket_id": "52539445605",
+  "ticket": "Troy Storage Solutions (CE)",
+  "contact_id": "223904842871",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "61820075384"
+  ]
+ },
+ {
+  "ticket_id": "52567203206",
+  "ticket": "Mighty Oak Self Storage (CE)",
+  "contact_id": "212545633461",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "52096499016"
+  ]
+ },
+ {
+  "ticket_id": "52567203206",
+  "ticket": "Mighty Oak Self Storage (CE)",
+  "contact_id": "212786002553",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "52096499016"
+  ]
+ },
+ {
+  "ticket_id": "52567203206",
+  "ticket": "Mighty Oak Self Storage (CE)",
+  "contact_id": "234540655974",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "52096499016"
+  ]
+ },
+ {
+  "ticket_id": "52564726038",
+  "ticket": "Farrell Storage - Butter Lane  (CE)",
+  "contact_id": "94979123761",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "57937839243"
+  ]
+ },
+ {
+  "ticket_id": "52564726038",
+  "ticket": "Farrell Storage - Butter Lane  (CE)",
+  "contact_id": "235764071768",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "57937839243"
+  ]
+ },
+ {
+  "ticket_id": "52564726038",
+  "ticket": "Farrell Storage - Butter Lane  (CE)",
+  "contact_id": "241772246447",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "57937839243"
+  ]
+ },
+ {
+  "ticket_id": "52564726038",
+  "ticket": "Farrell Storage - Butter Lane  (CE)",
+  "contact_id": "244514531981",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "57937839243"
+  ]
+ },
+ {
+  "ticket_id": "52549487366",
+  "ticket": "Bedrock Storage (CE)",
+  "contact_id": "245047187343",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "58002707312"
+  ]
+ },
+ {
+  "ticket_id": "52549487366",
+  "ticket": "Bedrock Storage (CE)",
+  "contact_id": "257063025786",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "58002707312"
+  ]
+ },
+ {
+  "ticket_id": "52549487366",
+  "ticket": "Bedrock Storage (CE)",
+  "contact_id": "259201038691",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "58002707312"
+  ]
+ },
+ {
+  "ticket_id": "52559771151",
+  "ticket": "Southern Home Storage (CE)",
+  "contact_id": "96581505147",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "30519252375"
+  ]
+ },
+ {
+  "ticket_id": "52559771151",
+  "ticket": "Southern Home Storage (CE)",
+  "contact_id": "239589585777",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "30519252375"
+  ]
+ },
+ {
+  "ticket_id": "52562403502",
+  "ticket": "Secure Vault Storage (CE)",
+  "contact_id": "188976898978",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "48104982453"
+  ]
+ },
+ {
+  "ticket_id": "52562403502",
+  "ticket": "Secure Vault Storage (CE)",
+  "contact_id": "219142243698",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "48104982453"
+  ]
+ },
+ {
+  "ticket_id": "52562403502",
+  "ticket": "Secure Vault Storage (CE)",
+  "contact_id": "253279246145",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "48104982453"
+  ]
+ },
+ {
+  "ticket_id": "52562556762",
+  "ticket": " demo facility (Site Link) (CE)",
+  "contact_id": "205232507174",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "51621288037"
+  ]
+ },
+ {
+  "ticket_id": "52575288426",
+  "ticket": "North Star Storage (CE)",
+  "contact_id": "259201728870",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "45004404026"
+  ]
+ },
+ {
+  "ticket_id": "52575598423",
+  "ticket": "Canton Self Storage Thompson (CE)",
+  "contact_id": "132685860518",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "35757728175"
+  ]
+ },
+ {
+  "ticket_id": "52559461419",
+  "ticket": "Hampstead Self Storage (CE)",
+  "contact_id": "215977000369",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "53553219138"
+  ]
+ },
+ {
+  "ticket_id": "52559461419",
+  "ticket": "Hampstead Self Storage (CE)",
+  "contact_id": "222506289502",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "53553219138"
+  ]
+ },
+ {
+  "ticket_id": "52564880529",
+  "ticket": "Burgreen Storage (CE)",
+  "contact_id": "82457145784",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "30380631599"
+  ]
+ },
+ {
+  "ticket_id": "52564880529",
+  "ticket": "Burgreen Storage (CE)",
+  "contact_id": "82457145785",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "30380631599"
+  ]
+ },
+ {
+  "ticket_id": "52545638522",
+  "ticket": "Outdoor Storage Depot LLC (CE)",
+  "contact_id": "197533035050",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "57257590126"
+  ]
+ },
+ {
+  "ticket_id": "52559461420",
+  "ticket": "ToyBox Storage (CE)",
+  "contact_id": "252103599409",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "36387321614"
+  ]
+ },
+ {
+  "ticket_id": "52577147769",
+  "ticket": "724 Safe Storage (CE)",
+  "contact_id": "166595239065",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "53285638510"
+  ]
+ },
+ {
+  "ticket_id": "52546257671",
+  "ticket": "Eastland Storage Solutions, LLC (CE)",
+  "contact_id": "149604665743",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "38574150947"
+  ]
+ },
+ {
+  "ticket_id": "52546257671",
+  "ticket": "Eastland Storage Solutions, LLC (CE)",
+  "contact_id": "151436067855",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "38574150947"
+  ]
+ },
+ {
+  "ticket_id": "52544399535",
+  "ticket": "Eco Hawg Storage (CE)",
+  "contact_id": "234096317507",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "54968755462"
+  ]
+ },
+ {
+  "ticket_id": "52544090673",
+  "ticket": "Lone Star Storage (CE)",
+  "contact_id": "234514986267",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "41222199878"
+  ]
+ },
+ {
+  "ticket_id": "52555527694",
+  "ticket": "Wind River Self Storage (CE)",
+  "contact_id": "222366452516",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "55227671366"
+  ]
+ },
+ {
+  "ticket_id": "52555527694",
+  "ticket": "Wind River Self Storage (CE)",
+  "contact_id": "235672023555",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "55227671366"
+  ]
+ },
+ {
+  "ticket_id": "52883231832",
+  "ticket": "Attic Selfstor - Bainbridge (CE)",
+  "contact_id": "213688024126",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "34115323683",
+   "34160998467",
+   "34195039135",
+   "34195039293",
+   "34264442169",
+   "34563418441"
+  ]
+ },
+ {
+  "ticket_id": "52883231832",
+  "ticket": "Attic Selfstor - Bainbridge (CE)",
+  "contact_id": "229000398722",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "34115323683",
+   "34160998467",
+   "34195039135",
+   "34195039293",
+   "34264442169",
+   "34563418441"
+  ]
+ },
+ {
+  "ticket_id": "52859080528",
+  "ticket": "River Bridge Storage (CE)",
+  "contact_id": "170329973350",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "43688418935",
+   "44331443641"
+  ]
+ },
+ {
+  "ticket_id": "52859080528",
+  "ticket": "River Bridge Storage (CE)",
+  "contact_id": "170699379867",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "43688418935",
+   "44331443641"
+  ]
+ },
+ {
+  "ticket_id": "52883699084",
+  "ticket": "Advanced Storage Solutions - Detroit Lakes (CE)",
+  "contact_id": "221413881521",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "50761776037",
+   "50907264171",
+   "50923838464"
+  ]
+ },
+ {
+  "ticket_id": "52884473262",
+  "ticket": "Prime Vault Storage - Macomb  Hwy 136 (CE)",
+  "contact_id": "216921409379",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "58747022632",
+   "58747022953"
+  ]
+ },
+ {
+  "ticket_id": "52891330618",
+  "ticket": "Safe Keep Storage - St James (CE)",
+  "contact_id": "234524268964",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "55533391723",
+   "55554533512"
+  ]
+ },
+ {
+  "ticket_id": "52891330618",
+  "ticket": "Safe Keep Storage - St James (CE)",
+  "contact_id": "234527401599",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "55533391723",
+   "55554533512"
+  ]
+ },
+ {
+  "ticket_id": "52891638412",
+  "ticket": "M & J Storage (Montpelier) (CE)",
+  "contact_id": "215576363160",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "43409746748",
+   "43459547963",
+   "43460229228"
+  ]
+ },
+ {
+  "ticket_id": "52891638412",
+  "ticket": "M & J Storage (Montpelier) (CE)",
+  "contact_id": "237441586458",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "43409746748",
+   "43459547963",
+   "43460229228"
+  ]
+ },
+ {
+  "ticket_id": "52857378338",
+  "ticket": "We Store - Aaron Bros. Self Storage, Inc. (CE)",
+  "contact_id": "212806660449",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "54619584880",
+   "54803335720",
+   "54830301259",
+   "54835349825"
+  ]
+ },
+ {
+  "ticket_id": "52878431151",
+  "ticket": "Happy Storage - Kratzville Rd (CE)",
+  "contact_id": "208409737899",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "53985413525",
+   "55463415845"
+  ]
+ },
+ {
+  "ticket_id": "52887302697",
+  "ticket": "White Pine Storage - S-29 (CE)",
+  "contact_id": "104447374167",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "29898594650",
+   "29898594659"
+  ]
+ },
+ {
+  "ticket_id": "52887302697",
+  "ticket": "White Pine Storage - S-29 (CE)",
+  "contact_id": "128325054489",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "29898594650",
+   "29898594659"
+  ]
+ },
+ {
+  "ticket_id": "52870067362",
+  "ticket": "Anytime Storage (CE)",
+  "contact_id": "9364666375",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "19578645798",
+   "26155782262",
+   "26155782274",
+   "26155782291"
+  ]
+ },
+ {
+  "ticket_id": "52870067362",
+  "ticket": "Anytime Storage (CE)",
+  "contact_id": "145129182778",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "19578645798",
+   "26155782262",
+   "26155782274",
+   "26155782291"
+  ]
+ },
+ {
+  "ticket_id": "52870067362",
+  "ticket": "Anytime Storage (CE)",
+  "contact_id": "255524089985",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "19578645798",
+   "26155782262",
+   "26155782274",
+   "26155782291"
+  ]
+ },
+ {
+  "ticket_id": "52889936960",
+  "ticket": "Texas Lake Storage - South (CE)",
+  "contact_id": "220790386267",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "51349242133",
+   "55329542535"
+  ]
+ },
+ {
+  "ticket_id": "52894118188",
+  "ticket": "Space Self Storage - McAllen (CE)",
+  "contact_id": "228804703586",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "54896088703",
+   "54896088945",
+   "54915725363"
+  ]
+ },
+ {
+  "ticket_id": "52864500540",
+  "ticket": "Prime Vault Storage - Noble (CE)",
+  "contact_id": "218748636820",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "54942420762",
+   "56463469372",
+   "56463471957"
+  ]
+ },
+ {
+  "ticket_id": "52864500540",
+  "ticket": "Prime Vault Storage - Noble (CE)",
+  "contact_id": "220128030041",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "54942420762",
+   "56463469372",
+   "56463471957"
+  ]
+ },
+ {
+  "ticket_id": "52864500540",
+  "ticket": "Prime Vault Storage - Noble (CE)",
+  "contact_id": "224780987984",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "54942420762",
+   "56463469372",
+   "56463471957"
+  ]
+ },
+ {
+  "ticket_id": "52886371238",
+  "ticket": "Crafts Self Storage - Lisbon Falls (CE)",
+  "contact_id": "238297452085",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "57247299400",
+   "57260116484"
+  ]
+ },
+ {
+  "ticket_id": "52870067371",
+  "ticket": "Gem City Storage (CE)",
+  "contact_id": "209025896489",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "36450275655",
+   "55282870355",
+   "55282923053"
+  ]
+ },
+ {
+  "ticket_id": "52893343155",
+  "ticket": "Elyria Storage (CE)",
+  "contact_id": "220973492040",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "53413580184",
+   "53424450141"
+  ]
+ },
+ {
+  "ticket_id": "52893343155",
+  "ticket": "Elyria Storage (CE)",
+  "contact_id": "264385846453",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "53413580184",
+   "53424450141"
+  ]
+ },
+ {
+  "ticket_id": "52881838709",
+  "ticket": "Storage 4 U - Lyman (CE)",
+  "contact_id": "182257815701",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "38422521688",
+   "38424850486"
+  ]
+ },
+ {
+  "ticket_id": "52857999218",
+  "ticket": "Fast & EZ - Fontana (CE)",
+  "contact_id": "211340437303",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "42033293146",
+   "42044596899",
+   "42045325619",
+   "42052291253",
+   "42066466423",
+   "42066776714",
+   "42066776715",
+   "42095814942",
+   "42122725223",
+   "42168180040",
+   "42174301246",
+   "53528710294"
+  ]
+ },
+ {
+  "ticket_id": "52860013913",
+  "ticket": "East Coast Storage - Stoughton (CE)",
+  "contact_id": "185534249735",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "33221719635",
+   "55554079638"
+  ]
+ },
+ {
+  "ticket_id": "52891789920",
+  "ticket": "Bridgeview Self Storage Center (CE)",
+  "contact_id": "215608481190",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "46698099009",
+   "46706230040"
+  ]
+ },
+ {
+  "ticket_id": "52866353328",
+  "ticket": "Space Station - Kingston (CE)",
+  "contact_id": "79622410772",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "29898594404",
+   "39002862776"
+  ]
+ },
+ {
+  "ticket_id": "52866353328",
+  "ticket": "Space Station - Kingston (CE)",
+  "contact_id": "79622410894",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "29898594404",
+   "39002862776"
+  ]
+ },
+ {
+  "ticket_id": "52890706991",
+  "ticket": "Packer Storage of Ashland - 315 6th St W (CE)",
+  "contact_id": "146134363023",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "21924314890",
+   "21930195330",
+   "26154884617",
+   "31064496810",
+   "31769501991",
+   "31950520935",
+   "34970497387",
+   "60699966723"
+  ]
+ },
+ {
+  "ticket_id": "52878431335",
+  "ticket": "LA Mini Storage (CE)",
+  "contact_id": "142833020474",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "53074880049",
+   "60962966652"
+  ]
+ },
+ {
+  "ticket_id": "52895204153",
+  "ticket": "Lifestyle Storage - Devils Lake (CE)",
+  "contact_id": "263248319908",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "61080401791",
+   "61094543875",
+   "61102094701",
+   "61116020542"
+  ]
+ },
+ {
+  "ticket_id": "52867435605",
+  "ticket": "SmartLock - Bridgeport (CE)",
+  "contact_id": "246523019008",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "58098681885",
+   "58115382356"
+  ]
+ },
+ {
+  "ticket_id": "52873941417",
+  "ticket": "Clarendon Corners Self Storage (CE)",
+  "contact_id": "251958261572",
+  "association_types": [
+   {
+    "category": "HUBSPOT_DEFINED",
+    "typeId": 16,
+    "label": null,
+    "fromObjectTypeId": "0-5",
+    "toObjectTypeId": "0-1"
+   }
+  ],
+  "ticket_companies": [
+   "57993252868",
+   "58810196586"
+  ]
+ }
+]
