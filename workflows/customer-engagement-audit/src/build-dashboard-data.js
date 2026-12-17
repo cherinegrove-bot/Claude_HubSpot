@@ -240,12 +240,23 @@ for (const o of organizations) {
   const tName = tid ? ticketById.get(tid)?.ticket_subject || tid : '';
   const company = split(o.company_names).slice(0, 3).join(', ') + (split(o.company_names).length > 3 ? ', …' : '');
   const base = { organization: o.organization, ticket: tName, ticket_url: HS('0-5', tid), company, company_url: HS('0-2', split(o.company_ids)[0]) };
+  const whereOf = (i) => split(o.missing_contact_companies)[i] || '';
+  const wfNote = (where) => (!contactWf.enabled ? ' The ticket-contact workflow is off, so nothing adds it automatically.'
+    : where.includes('(ticket primary company)') ? ' The ticket-contact workflow should add it; if it has not, check the ticket is in its trigger list.'
+      : ` The ticket-contact workflow only copies from the ticket's primary company${o.ticket_primary_company ? ` (${o.ticket_primary_company})` : ''}, so it will not add this one.`);
   if (o.contact_result === 'TICKET_HAS_NO_CONTACT') {
-    const ids = split(o.suggested_contact_ids); const names = split(o.suggested_contacts);
+    const ids = split(o.missing_contact_ids); const names = split(o.missing_contacts);
     ids.forEach((cid, i) => addError({ ...base, category: 'Ticket has no contact',
       contact: names[i] || cid, contact_url: HS('0-1', cid),
-      problem: `The ticket has no contact. ${names[i] || 'This contact'} is a Primary Contact or Owner on the company.`,
-      fix: `Associate ${names[i] || 'this contact'} with the ticket.` + (contactWf.enabled ? '' : ' (The ticket-contact workflow is off, so nothing adds it automatically.)') }));
+      problem: `The ticket has no contact. ${names[i] || 'This contact'} is a Primary Contact or Owner on ${whereOf(i) || 'the company'}.`,
+      fix: `Associate ${names[i] || 'this contact'} with the ticket.` + wfNote(whereOf(i)) }));
+  }
+  if (o.contact_result === 'OK' && o.missing_contact_ids) {
+    const ids = split(o.missing_contact_ids); const names = split(o.missing_contacts);
+    ids.forEach((cid, i) => addError({ ...base, category: 'Primary/Owner not on ticket',
+      contact: names[i] || cid, contact_url: HS('0-1', cid),
+      problem: `${names[i] || 'This contact'} is a Primary Contact or Owner on ${whereOf(i) || 'the company'} but is not on the ticket. The ticket has: ${o.ticket_contacts}.`,
+      fix: `Associate ${names[i] || 'this contact'} with the ticket. The ticket-contact workflow only runs on tickets with no contact, so this has to be done by hand.` }));
   }
   if (o.contact_result === 'NO_PRIMARY_OR_OWNER_ON_COMPANY') {
     addError({ ...base, category: 'No Primary Contact or Owner',
@@ -369,7 +380,8 @@ write('errors.json', errors);
 const CAT_ORDER = [...new Set(errors.map((r) => r.category))];
 write('error_categories.json', CAT_ORDER.map((c) => ({ category: c, severity: errors.find((r) => r.category === c).severity, items: errors.filter((r) => r.category === c).length })));
 write('contact_summary.json', [
-  { key: 'ok', label: 'Ticket has the right contacts', organizations: organizations.filter((o) => o.contact_result === 'OK').length },
+  { key: 'ok', label: 'Ticket has every Primary/Owner contact', organizations: organizations.filter((o) => o.contact_result === 'OK' && !o.missing_contact_ids).length },
+  { key: 'partial', label: 'Ticket has a contact, but a Primary/Owner is missing', organizations: organizations.filter((o) => o.contact_result === 'OK' && o.missing_contact_ids).length },
   { key: 'missing', label: 'Ticket has no contact', organizations: organizations.filter((o) => ['TICKET_HAS_NO_CONTACT', 'NO_PRIMARY_OR_OWNER_ON_COMPANY'].includes(o.contact_result)).length },
   { key: 'none', label: 'No Primary Contact or Owner on the company', organizations: organizations.filter((o) => o.contact_result === 'NO_PRIMARY_OR_OWNER_ON_COMPANY').length },
   { key: 'wrong', label: 'Ticket has a contact that is not Primary or Owner', organizations: organizations.filter((o) => o.contact_result === 'WRONG_CONTACT_ON_TICKET').length },
@@ -385,7 +397,7 @@ write('organizations.json', organizations.map((o) => ({
   companies: Number(o.live_companies) + Number(o.onboarding_companies), go_live_basis: o.expected_basis,
   days_live: o.days_since_go_live === '' ? null : o.days_since_go_live,
   group_mix: o.group_mix || '', ticket_ids: o.ticket_ids, company_ids: o.company_ids,
-  contact_result: { OK: 'OK', TICKET_HAS_NO_CONTACT: 'No contact on ticket', NO_PRIMARY_OR_OWNER_ON_COMPANY: 'No Primary/Owner on company', WRONG_CONTACT_ON_TICKET: 'Wrong contact on ticket', NO_TICKET: 'No ticket' }[o.contact_result] || '',
+  contact_result: o.contact_result === 'OK' && o.missing_contact_ids ? 'Primary/Owner missing' : { OK: 'OK', TICKET_HAS_NO_CONTACT: 'No contact on ticket', NO_PRIMARY_OR_OWNER_ON_COMPANY: 'No Primary/Owner on company', WRONG_CONTACT_ON_TICKET: 'Wrong contact on ticket', NO_TICKET: 'No ticket' }[o.contact_result] || '',
   primary_contacts: o.primary_contacts || '',
   ticket_contacts: o.ticket_contacts || '',
   link: HS('0-2', split(o.company_ids)[0]),

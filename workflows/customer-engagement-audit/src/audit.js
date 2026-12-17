@@ -195,6 +195,10 @@ async function main() {
     ['subject', 'hs_pipeline_stage', 'createdate', TICKET_GROUP_PROP, TICKET_GOLIVE_PROP]
   );
   const ticketCompanies = await batchAssociations('tickets', 'companies', tickets.map((t) => t.id));
+  // The ticket's Primary company (ticket -> company HUBSPOT_DEFINED 26): the
+  // ticket-contact workflow copies Primary/Owner contacts from this company only.
+  const ticketPrimaryCompany = new Map([...(await batchAssociationsTyped('tickets', 'companies', tickets.map((t) => t.id))).entries()]
+    .map(([tid, list]) => [tid, (list.find((a) => a.types.some((t) => t.category === 'HUBSPOT_DEFINED' && t.typeId === 26)) || {}).id || '']));
 
   // Companies on tickets that are not in scope (Lost/Offboarding/etc.)
   const companies = new Map();
@@ -336,6 +340,14 @@ async function main() {
     const onTicket = new Set(open.flatMap((t) => ticketContacts.get(t.id) || []));
     const missingContacts = allowedIds.filter((id) => !onTicket.has(id));
     const wrongContacts = [...onTicket].filter((id) => !allowedIds.includes(id));
+    // Which company in the organization holds each missing Primary/Owner contact,
+    // and whether it is the ticket's Primary company (the one the workflow copies from).
+    const primaryCo = open.length ? ticketPrimaryCompany.get(open[0].id) || '' : '';
+    const linkedCos = new Set(open.flatMap((t) => ticketCompanies.get(t.id) || []));
+    const missingWhere = missingContacts.map((cid) => {
+      const holders = u.members.filter((m) => allowedContactsOf(m.id).includes(cid));
+      return holders.map((m) => `${m.name}${m.id === primaryCo ? ' (ticket primary company)' : linkedCos.has(m.id) ? '' : ' (not linked to the ticket)'}`).join(' / ');
+    });
     const suggested = allowedIds;
     let contactResult = 'OK';
     if (open.length === 0) contactResult = 'NO_TICKET';
@@ -368,6 +380,8 @@ async function main() {
       suggested_contacts: suggested.map((id) => contactName.get(id) || id).join('; '),
       suggested_is_primary: primaryIds.length ? 'Yes' : 'No',
       wrong_contact_ids: wrongContacts.join('; '),
+      missing_contact_companies: missingWhere.join('; '),
+      ticket_primary_company: primaryCo ? (u.members.find((m) => m.id === primaryCo) || {}).name || primaryCo : '',
       wrong_contacts: wrongContacts.map((id) => contactName.get(id) || id).join('; '),
       allowed_contacts: allowedIds.map((id) => contactName.get(id) || id).join('; '),
       companies_without_primary_contact: active.filter((m) => primaryContactsOf(m.id).length === 0).map((m) => m.name).join('; '),
@@ -521,6 +535,7 @@ async function main() {
     ticket_has_no_contact: orgRows.filter((r) => r.contact_result === 'TICKET_HAS_NO_CONTACT').length,
     no_primary_or_owner_on_company: orgRows.filter((r) => r.contact_result === 'NO_PRIMARY_OR_OWNER_ON_COMPANY').length,
     wrong_contact_on_ticket: orgRows.filter((r) => r.contact_result === 'WRONG_CONTACT_ON_TICKET').length,
+    primary_owner_not_on_ticket: orgRows.filter((r) => r.contact_result === 'OK' && r.missing_contact_ids).length,
     tickets_total: tickets.length,
     tickets_no_company: ticketRows.filter((r) => r.issues.includes('NO_COMPANY_ASSOCIATED')).length,
     tickets_spanning_orgs: ticketRows.filter((r) => r.issues.includes('SPANS_MULTIPLE_ORGANIZATIONS')).length,
