@@ -451,7 +451,7 @@ async function main() {
       }
       return [];
     });
-  const WORKFLOW_IDS = ['1949527732', '1949531024', '1949530218'];
+  const WORKFLOW_IDS = ['1949527732', '1949531024', '1949530218', '1954264917'];
   const workflows = [];
   for (const id of WORKFLOW_IDS) {
     try {

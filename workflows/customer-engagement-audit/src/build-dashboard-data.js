@@ -230,6 +230,9 @@ for (const o of organizations) {
     });
   }
 }
+// Workflows the checks below refer to
+const wf = (id) => workflows.find((w) => w.id === id) || {};
+const createWf = wf('1949527732'); const moveWf = wf('1949530218'); const contactWf = wf('1954264917');
 // Contacts: every ticket needs at least one contact (Primary Contact preferred)
 for (const o of organizations) {
   const tid = split(o.ticket_ids)[0];
@@ -242,16 +245,16 @@ for (const o of organizations) {
       category: 'Ticket has no contact', organization: o.organization,
       ticket: tName, ticket_url: HS('0-5', tid), company, company_url: HS('0-2', split(o.company_ids)[0]),
       contact: names[0] || '', contact_url: HS('0-1', ids[0]),
-      problem: 'The ticket has no contact associated.',
-      fix: primary ? `Associate ${names.join(' / ')} (the company's Primary Contact).` : `Associate a contact from the company, e.g. ${names.join(' or ')}. No contact is labelled "Primary Contact" on the company.`,
+      problem: 'The ticket has no contact associated, although the company has contacts.' + (contactWf.enabled ? ' The ticket-contact workflow should have added one.' : ''),
+      fix: (primary ? `Associate ${names.join(' / ')} (the company's Primary Contact).` : `Associate a contact from the company, e.g. ${names.join(' or ')}.`) + (contactWf.enabled ? ' If this keeps happening, check the ticket is enrolled in the ticket-contact workflow.' : ''),
     });
   }
   if (o.contact_result === 'NO_CONTACT_ON_COMPANY') {
     addError({
       category: 'Ticket has no contact', organization: o.organization,
       ticket: tName, ticket_url: HS('0-5', tid), company, company_url: HS('0-2', split(o.company_ids)[0]),
-      problem: 'The ticket has no contact, and ' + (o.type === 'Facility Group' ? 'no company in the group has' : 'the company has') + (o.type === 'Facility Group' ? ' any contacts either.' : ' no contacts either.'),
-      fix: 'Add the right contact to the company (ideally labelled "Primary Contact"), then to the ticket.',
+      problem: 'The ticket has no contact, and ' + (o.type === 'Facility Group' ? 'no company in the group has' : 'the company has') + (o.type === 'Facility Group' ? ' any contacts either.' : ' no contacts either.') + ' This stays flagged until a contact is added.',
+      fix: 'Add the right contact to the company (ideally labelled "Primary Contact").' + (contactWf.enabled ? ' The ticket-contact workflow then adds it to the ticket; if not, add it by hand.' : ' Then add it to the ticket.'),
     });
   }
 }
@@ -282,8 +285,6 @@ for (const t of tickets) {
 }
 // Workflow problems
 const LOST = '1510539871';
-const wf = (id) => workflows.find((w) => w.id === id) || {};
-const createWf = wf('1949527732'); const moveWf = wf('1949530218');
 const lostWf = workflows.find((w) => (w.sets_stages || []).includes(LOST)) || {};
 // Company Status values a workflow's trigger requires on the associated company
 const statusFilter = (w) => {
@@ -314,7 +315,13 @@ if (moveWaits.length && (moveWaits[0] !== 182 || moveWaits[moveWaits.length - 1]
     fix: 'Set the first wait to 182 days and the second to 365 days.' });
 }
 const copies = createWf.contact_copy_types || [];
-if (createWf.id && !copies.includes('USER_DEFINED:1')) {
+if (contactWf.id && contactWf.enabled === false) {
+  addError({ severity: 'Workflow', category: 'Workflow off', ticket: contactWf.name, ticket_url: contactWf.url,
+    problem: 'The ticket-contact workflow is off, so tickets created without a contact are not fixed.', fix: 'Turn it on.' });
+}
+// The ticket-contact workflow adds Primary Contact > Contact with Primary Company > any contact
+// after creation, so the Create workflow's own contact copying only matters without it.
+if (createWf.id && !copies.includes('USER_DEFINED:1') && !(contactWf.id && contactWf.enabled)) {
   addError({ severity: 'Workflow', category: 'Workflow logic', ticket: createWf.name, ticket_url: createWf.url,
     problem: copies.length
       ? `When it creates a ticket, it only copies contacts with the ${copies.includes('HUBSPOT_DEFINED:2') ? '"Contact with Primary Company"' : copies.join(', ')} association. A company without one gets a ticket with no contact, and the preferred "Primary Contact" is not used.`
@@ -333,9 +340,10 @@ if (!lostWf.id) {
   if (lostWf.enabled === false) addError({ severity: 'Workflow', category: 'Workflow off', ticket: lostWf.name, ticket_url: lostWf.url,
     problem: 'This workflow is off, so tickets stay open when their companies are lost.', fix: 'Turn it on once it has been checked.' });
 }
-// Tickets that will be in the wrong stage within 30 days because nothing moves them
+// Stage changes due in the next 30 days (own section, not errors)
 const asOf = Date.parse(summary.as_of);
 const day = (n) => new Date(asOf + n * 86400000).toISOString().slice(0, 10);
+const stageChanges = [];
 for (const o of organizations.filter((x) => x.segment === 'Live' && x.days_since_go_live !== '' && x.result === 'PASS')) {
   const d = Number(o.days_since_go_live);
   let next = null;
@@ -343,13 +351,17 @@ for (const o of organizations.filter((x) => x.segment === 'Live' && x.days_since
   if (d >= 336 && d <= 365) next = ['1 Year Plus', 366 - d];
   if (!next) continue;
   const tid = split(o.ticket_ids)[0];
-  addError({ severity: 'Due soon', category: 'Stage change due', organization: o.organization,
-    ticket: ticketById.get(tid)?.ticket_subject || tid, ticket_url: HS('0-5', tid),
+  stageChanges.push({
+    organization: o.organization, ticket: ticketById.get(tid)?.ticket_subject || tid, ticket_url: HS('0-5', tid),
     company: split(o.company_names).slice(0, 3).join(', ') + (split(o.company_names).length > 3 ? ', …' : ''), company_url: HS('0-2', split(o.company_ids)[0]),
-    problem: `Due to move to "${next[0]}" on ${day(next[1])}.${moveWf.enabled ? ' Move Live Stages should move it that day.' : ' Move Live Stages is off, so nothing will move it.'}`,
-    fix: moveWf.enabled ? 'Nothing to do now. If it has not moved by the day after, check its enrollment in Move Live Stages.' : 'Turn Move Live Stages on, or move it by hand on that date.' });
+    current_stage: o.actual_stages, next_stage: next[0], due_date: day(next[1]), days_until: next[1], days_live: d, go_live_basis: o.expected_basis,
+    note: moveWf.enabled ? 'Move Live Stages moves it on this date.' : 'Move Live Stages is off: move it by hand on this date.',
+  });
 }
-const SEV = { Error: 0, Workflow: 1, 'Due soon': 2 };
+stageChanges.sort((x, y) => x.days_until - y.days_until || x.organization.localeCompare(y.organization));
+stageChanges.forEach((r, i) => { r.id = `s${String(i + 1).padStart(3, '0')}`; });
+write('stage_changes.json', stageChanges);
+const SEV = { Error: 0, Workflow: 1 };
 errors.sort((a, b) => SEV[a.severity] - SEV[b.severity] || a.category.localeCompare(b.category) || a.organization.localeCompare(b.organization) || a.ticket.localeCompare(b.ticket));
 errors.forEach((r, i) => { r.id = `e${String(i + 1).padStart(3, '0')}`; });
 write('errors.json', errors);
@@ -362,7 +374,7 @@ write('contact_summary.json', [
   { key: 'none', label: 'No contact on the company either', organizations: organizations.filter((o) => o.contact_result === 'NO_CONTACT_ON_COMPANY').length },
   { key: 'noticket', label: 'No ticket to check', organizations: organizations.filter((o) => o.contact_result === 'NO_TICKET').length },
 ]);
-write('error_summary.json', ['Error', 'Workflow', 'Due soon'].map((sev) => ({ severity: sev, items: errors.filter((r) => r.severity === sev).length })));
+write('error_summary.json', ['Error', 'Workflow'].map((sev) => ({ severity: sev, items: errors.filter((r) => r.severity === sev).length })));
 write('workflows.json', workflows.map(({ enrollment_criteria, lists, contact_copy_types, ...w }) => ({ ...w, status: w.enabled === true ? 'On' : w.enabled === false ? 'Off' : 'Unknown' })));
 
 // Links for the detail tables
