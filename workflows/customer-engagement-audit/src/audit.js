@@ -266,16 +266,16 @@ async function main() {
     });
   }
 
-  // 4b. Contacts: each ticket should carry the "Primary Contact" of its company
-  //     (company -> contact association label USER_DEFINED 1). For a group, the
-  //     Primary Contacts of all its active companies.
+  // 4b. Contacts: each ticket must have at least one contact. The company's
+  //     "Primary Contact" (company -> contact label USER_DEFINED 1) is preferred.
   const activeCompanyIds = [...units.values()].flatMap((u) => u.members.filter((m) => IN_SCOPE_STATUSES.includes(m.status)).map((m) => m.id));
   const companyContacts = await batchAssociationsTyped('companies', 'contacts', activeCompanyIds);
   const ticketContacts = await batchAssociations('tickets', 'contacts', tickets.map((t) => t.id));
   const primaryContactsOf = (companyId) => (companyContacts.get(companyId) || [])
     .filter((a) => a.types.some((t) => t.category === PRIMARY_CONTACT_LABEL.category && t.typeId === PRIMARY_CONTACT_LABEL.typeId))
     .map((a) => a.id);
-  const contactIds = [...new Set([...activeCompanyIds.flatMap(primaryContactsOf), ...[...ticketContacts.values()].flat()])];
+  const anyContactsOf = (companyId) => (companyContacts.get(companyId) || []).map((a) => a.id);
+  const contactIds = [...new Set([...activeCompanyIds.flatMap(anyContactsOf), ...[...ticketContacts.values()].flat()])];
   const contactName = new Map((await batchRead('contacts', contactIds, ['firstname', 'lastname', 'email']))
     .map((c) => [String(c.id), [c.properties.firstname, c.properties.lastname].filter(Boolean).join(' ') || c.properties.email || `Contact ${c.id}`]));
 
@@ -312,14 +312,17 @@ async function main() {
       if (unlinked.length) notes.push(`${unlinked.length} group company(ies) not associated to the ticket: ${unlinked.map((m) => m.name).join(', ')}`);
     }
 
-    // Primary contact check (kept apart from the ticket/stage result)
+    // Contact check (kept apart from the ticket/stage result): the ticket must
+    // have at least one contact. The company's "Primary Contact" is the
+    // preferred one to add when it is set; otherwise any contact of the company.
     const primaryIds = [...new Set(active.flatMap((m) => primaryContactsOf(m.id)))];
+    const companyContactIds = [...new Set(active.flatMap((m) => anyContactsOf(m.id)))];
     const onTicket = new Set(open.flatMap((t) => ticketContacts.get(t.id) || []));
     const missingContacts = primaryIds.filter((id) => !onTicket.has(id));
+    const suggested = primaryIds.length ? primaryIds : companyContactIds.slice(0, 3);
     let contactResult = 'OK';
     if (open.length === 0) contactResult = 'NO_TICKET';
-    else if (primaryIds.length === 0) contactResult = 'COMPANY_HAS_NO_PRIMARY_CONTACT';
-    else if (missingContacts.length) contactResult = 'TICKET_MISSING_PRIMARY_CONTACT';
+    else if (onTicket.size === 0) contactResult = companyContactIds.length ? 'TICKET_HAS_NO_CONTACT' : 'NO_CONTACT_ON_COMPANY';
     const row = {
       organization: u.name,
       type: u.isGroup ? 'Facility Group' : 'Single Company',
@@ -341,6 +344,11 @@ async function main() {
       missing_contact_ids: missingContacts.join('; '),
       missing_contacts: missingContacts.map((id) => contactName.get(id) || id).join('; '),
       ticket_contacts: [...onTicket].map((id) => contactName.get(id) || id).join('; '),
+      ticket_contact_count: onTicket.size,
+      primary_on_ticket: primaryIds.length ? (missingContacts.length ? 'No' : 'Yes') : 'No Primary Contact set',
+      suggested_contact_ids: suggested.join('; '),
+      suggested_contacts: suggested.map((id) => contactName.get(id) || id).join('; '),
+      suggested_is_primary: primaryIds.length ? 'Yes' : 'No',
       companies_without_primary_contact: active.filter((m) => primaryContactsOf(m.id).length === 0).map((m) => m.name).join('; '),
       open_ticket_count: open.length,
       actual_stages: open.map((t) => STAGE_LABEL_BY_ID[t.properties.hs_pipeline_stage] || t.properties.hs_pipeline_stage).join('; '),
@@ -455,9 +463,10 @@ async function main() {
     go_live_in_future: count('GO_LIVE_DATE_IN_FUTURE'),
     ticket_group_id_mismatch: count('TICKET_GROUP_ID_MISMATCH'),
     ticket_golive_date_mismatch: count('TICKET_GOLIVE_DATE_MISMATCH'),
-    contacts_ok: orgRows.filter((r) => r.contact_result === 'OK').length,
-    ticket_missing_primary_contact: orgRows.filter((r) => r.contact_result === 'TICKET_MISSING_PRIMARY_CONTACT').length,
-    company_has_no_primary_contact: orgRows.filter((r) => r.contact_result === 'COMPANY_HAS_NO_PRIMARY_CONTACT').length,
+    tickets_with_contact: orgRows.filter((r) => r.contact_result === 'OK').length,
+    tickets_with_primary_contact: orgRows.filter((r) => r.contact_result === 'OK' && r.primary_on_ticket === 'Yes').length,
+    ticket_has_no_contact: orgRows.filter((r) => r.contact_result === 'TICKET_HAS_NO_CONTACT').length,
+    no_contact_on_company: orgRows.filter((r) => r.contact_result === 'NO_CONTACT_ON_COMPANY').length,
     tickets_total: tickets.length,
     tickets_no_company: ticketRows.filter((r) => r.issues.includes('NO_COMPANY_ASSOCIATED')).length,
     tickets_spanning_orgs: ticketRows.filter((r) => r.issues.includes('SPANS_MULTIPLE_ORGANIZATIONS')).length,

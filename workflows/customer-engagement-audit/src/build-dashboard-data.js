@@ -230,29 +230,28 @@ for (const o of organizations) {
     });
   }
 }
-// Primary contacts
+// Contacts: every ticket needs at least one contact (Primary Contact preferred)
 for (const o of organizations) {
   const tid = split(o.ticket_ids)[0];
   const tName = tid ? ticketById.get(tid)?.ticket_subject || tid : '';
-  if (o.contact_result === 'TICKET_MISSING_PRIMARY_CONTACT') {
-    const ids = split(o.missing_contact_ids);
-    const names = split(o.missing_contacts);
-    ids.forEach((cid, i) => addError({
-      category: 'Ticket missing primary contact', organization: o.organization,
-      ticket: tName, ticket_url: HS('0-5', tid),
-      company: split(o.company_names).slice(0, 3).join(', ') + (split(o.company_names).length > 3 ? ', …' : ''), company_url: HS('0-2', split(o.company_ids)[0]),
-      contact: names[i] || cid, contact_url: HS('0-1', cid),
-      problem: `${names[i] || 'The Primary Contact'} is the company's Primary Contact but is not on the ticket.` + (o.ticket_contacts ? ` The ticket has: ${o.ticket_contacts}.` : ' The ticket has no contacts.'),
-      fix: `Associate ${names[i] || 'this contact'} with the ticket.`,
-    }));
-  }
-  if (o.contact_result === 'COMPANY_HAS_NO_PRIMARY_CONTACT') {
+  const company = split(o.company_names).slice(0, 3).join(', ') + (split(o.company_names).length > 3 ? ', …' : '');
+  if (o.contact_result === 'TICKET_HAS_NO_CONTACT') {
+    const ids = split(o.suggested_contact_ids); const names = [...new Set(split(o.suggested_contacts))];
+    const primary = o.suggested_is_primary === 'Yes';
     addError({
-      category: 'Company has no Primary Contact', organization: o.organization,
-      ticket: tName, ticket_url: HS('0-5', tid),
-      company: split(o.company_names).slice(0, 3).join(', ') + (split(o.company_names).length > 3 ? ', …' : ''), company_url: HS('0-2', split(o.company_ids)[0]),
-      problem: (o.type === 'Facility Group' ? 'No company in this group has' : 'The company has no') + ' contact labelled "Primary Contact", so the ticket cannot get one.' + (o.ticket_contacts ? ` The ticket has: ${o.ticket_contacts}.` : ''),
-      fix: 'Label the right contact as "Primary Contact" on the company, then add them to the ticket.',
+      category: 'Ticket has no contact', organization: o.organization,
+      ticket: tName, ticket_url: HS('0-5', tid), company, company_url: HS('0-2', split(o.company_ids)[0]),
+      contact: names[0] || '', contact_url: HS('0-1', ids[0]),
+      problem: 'The ticket has no contact associated.',
+      fix: primary ? `Associate ${names.join(' / ')} (the company's Primary Contact).` : `Associate a contact from the company, e.g. ${names.join(' or ')}. No contact is labelled "Primary Contact" on the company.`,
+    });
+  }
+  if (o.contact_result === 'NO_CONTACT_ON_COMPANY') {
+    addError({
+      category: 'Ticket has no contact', organization: o.organization,
+      ticket: tName, ticket_url: HS('0-5', tid), company, company_url: HS('0-2', split(o.company_ids)[0]),
+      problem: 'The ticket has no contact, and ' + (o.type === 'Facility Group' ? 'no company in the group has' : 'the company has') + (o.type === 'Facility Group' ? ' any contacts either.' : ' no contacts either.'),
+      fix: 'Add the right contact to the company (ideally labelled "Primary Contact"), then to the ticket.',
     });
   }
 }
@@ -320,8 +319,8 @@ if (moveWaits.length && (moveWaits[0] !== 182 || moveWaits[moveWaits.length - 1]
     fix: 'Set the first wait to 182 days and the second to 365 days.' });
 }
 addError({ severity: 'Workflow', category: 'Workflow logic', ticket: createWf.name || 'Customer Engagement Ticket Create', ticket_url: createWf.url,
-  problem: 'When it creates a ticket, it copies contacts with the "Contact with Primary Company" association, not the contact labelled "Primary Contact" on the company. So the ticket often gets the wrong contact, or none.',
-  fix: 'Copy the company\'s "Primary Contact" association to the ticket instead.' });
+  problem: 'When it creates a ticket, it only copies contacts with the "Contact with Primary Company" association. A company without one gets a ticket with no contact, and the preferred "Primary Contact" is not used.',
+  fix: 'Copy the company\'s "Primary Contact" if set, otherwise any company contact.' });
 if (!lostWf.id) {
   addError({ severity: 'Workflow', category: 'Workflow gap', ticket: 'No workflow',
     problem: 'Nothing moves a ticket to "Lost Accounts" when its companies become Lost or Offboarding.',
@@ -369,9 +368,10 @@ write('errors.json', errors);
 const CAT_ORDER = [...new Set(errors.map((r) => r.category))];
 write('error_categories.json', CAT_ORDER.map((c) => ({ category: c, severity: errors.find((r) => r.category === c).severity, items: errors.filter((r) => r.category === c).length })));
 write('contact_summary.json', [
-  { key: 'ok', label: 'Ticket has the Primary Contact', organizations: organizations.filter((o) => o.contact_result === 'OK').length },
-  { key: 'missing', label: 'Ticket is missing the Primary Contact', organizations: organizations.filter((o) => o.contact_result === 'TICKET_MISSING_PRIMARY_CONTACT').length },
-  { key: 'none', label: 'Company has no Primary Contact set', organizations: organizations.filter((o) => o.contact_result === 'COMPANY_HAS_NO_PRIMARY_CONTACT').length },
+  { key: 'ok', label: 'Ticket has a contact', organizations: organizations.filter((o) => o.contact_result === 'OK').length },
+  { key: 'primary', label: '… of which the Primary Contact', organizations: organizations.filter((o) => o.contact_result === 'OK' && o.primary_on_ticket === 'Yes').length },
+  { key: 'missing', label: 'Ticket has no contact', organizations: organizations.filter((o) => ['TICKET_HAS_NO_CONTACT', 'NO_CONTACT_ON_COMPANY'].includes(o.contact_result)).length },
+  { key: 'none', label: 'No contact on the company either', organizations: organizations.filter((o) => o.contact_result === 'NO_CONTACT_ON_COMPANY').length },
   { key: 'noticket', label: 'No ticket to check', organizations: organizations.filter((o) => o.contact_result === 'NO_TICKET').length },
 ]);
 write('error_summary.json', ['Error', 'Workflow', 'Due soon'].map((sev) => ({ severity: sev, items: errors.filter((r) => r.severity === sev).length })));
@@ -384,8 +384,9 @@ write('organizations.json', organizations.map((o) => ({
   companies: Number(o.live_companies) + Number(o.onboarding_companies), go_live_basis: o.expected_basis,
   days_live: o.days_since_go_live === '' ? null : o.days_since_go_live,
   group_mix: o.group_mix || '', ticket_ids: o.ticket_ids, company_ids: o.company_ids,
-  contact_result: { OK: 'OK', TICKET_MISSING_PRIMARY_CONTACT: 'Missing on ticket', COMPANY_HAS_NO_PRIMARY_CONTACT: 'No Primary Contact set', NO_TICKET: 'No ticket' }[o.contact_result] || '',
+  contact_result: { OK: 'OK', TICKET_HAS_NO_CONTACT: 'No contact on ticket', NO_CONTACT_ON_COMPANY: 'No contact on ticket or company', NO_TICKET: 'No ticket' }[o.contact_result] || '',
   primary_contacts: o.primary_contacts || '',
+  ticket_contacts: o.ticket_contacts || '',
   link: HS('0-2', split(o.company_ids)[0]),
 })));
 
