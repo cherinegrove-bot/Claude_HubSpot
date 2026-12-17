@@ -299,49 +299,37 @@ const statusFilter = (w) => {
   return out;
 };
 const STATUS = { Yes: 'Live', No: 'Onboarding' };
-if (createWf.enrollment === 'MANUAL') {
-  addError({ severity: 'Workflow', category: 'Workflow set-up', ticket: createWf.name, ticket_url: createWf.url,
-    problem: 'Companies only get a ticket when someone enrolls them by hand, so a new Onboarding company gets no ticket on its own.',
-    fix: 'Add an enrollment trigger, e.g. Status is Onboarding or Live, with re-enrollment on Status.' });
+// Ticket Create is manual enrollment by choice, so that is not flagged.
+if (createWf.link_after_wait === false) {
   addError({ severity: 'Workflow', category: 'Workflow logic', ticket: createWf.name, ticket_url: createWf.url,
-    problem: 'The step that links a company to its group\'s existing ticket runs first, before the 7-day wait. If a second company in the group is enrolled before the first one\'s ticket exists (up to 7 days later), it is never linked, so after its own 7-day wait "Has CE ticket" says no and it creates a duplicate.',
-    fix: 'Move the "link to the group\'s ticket" step to after the 7-day wait, just before "Has CE ticket".' });
+    problem: 'The step that links a company to its group\'s existing ticket runs before the 7-day wait. A second company in the group enrolled before the first one\'s ticket exists is never linked, and creates a duplicate.',
+    fix: 'Move the "link to the group\'s ticket" step to after the 7-day wait.' });
 }
 if (moveWf.enabled === false) addError({ severity: 'Workflow', category: 'Workflow off', ticket: moveWf.name, ticket_url: moveWf.url,
   problem: 'This workflow is off, so tickets do not move to the next stage as accounts age.', fix: 'Turn it on once it has been checked.' });
-if (moveWf.enabled && moveWf.enrollment === 'EVENT_BASED') addError({ severity: 'Workflow', category: 'Workflow set-up', ticket: moveWf.name, ticket_url: moveWf.url,
-  problem: 'It is on, but it only enrolls a ticket when its trigger event happens. Tickets that already existed when it was turned on are not in it, so they will not move as they age.',
-  fix: 'Enroll the existing Customer Engagement tickets in it once (e.g. from a ticket view: select all, "Enroll in workflow").' });
 const moveWaits = moveWf.wait_days || [];
 if (moveWaits.length && (moveWaits[0] !== 182 || moveWaits[moveWaits.length - 1] !== 365)) {
   addError({ severity: 'Workflow', category: 'Workflow logic', ticket: moveWf.name || 'Customer Engagement Ticket | Move Live Stages', ticket_url: moveWf.url,
     problem: `Its waits are "go-live more than ${moveWaits.join(' / ')} days ago". They should be 182 days (to "Accounts below 1 year") and then 365 days (to "1 Year Plus").`,
     fix: 'Set the first wait to 182 days and the second to 365 days.' });
 }
-addError({ severity: 'Workflow', category: 'Workflow logic', ticket: createWf.name || 'Customer Engagement Ticket Create', ticket_url: createWf.url,
-  problem: 'When it creates a ticket, it only copies contacts with the "Contact with Primary Company" association. A company without one gets a ticket with no contact, and the preferred "Primary Contact" is not used.',
-  fix: 'Copy the company\'s "Primary Contact" if set, otherwise any company contact.' });
+const copies = createWf.contact_copy_types || [];
+if (createWf.id && !copies.includes('USER_DEFINED:1')) {
+  addError({ severity: 'Workflow', category: 'Workflow logic', ticket: createWf.name, ticket_url: createWf.url,
+    problem: copies.length
+      ? `When it creates a ticket, it only copies contacts with the ${copies.includes('HUBSPOT_DEFINED:2') ? '"Contact with Primary Company"' : copies.join(', ')} association. A company without one gets a ticket with no contact, and the preferred "Primary Contact" is not used.`
+      : 'When it creates a ticket, it copies no contacts, so every new ticket starts with no contact.',
+    fix: 'Also copy the company\'s "Primary Contact" association (and keep a fallback so the ticket always gets a contact).' });
+}
 if (!lostWf.id) {
   addError({ severity: 'Workflow', category: 'Workflow gap', ticket: 'No workflow',
     problem: 'Nothing moves a ticket to "Lost Accounts" when its companies become Lost or Offboarding.',
     fix: 'Add a step, or a workflow, for Status changes to Lost or Offboarding.' });
 } else {
-  const st = statusFilter(lostWf);
-  const active = st.filter((v) => STATUS[v]);
+  const active = statusFilter(lostWf).filter((v) => STATUS[v]);
   if (active.length) addError({ severity: 'Workflow', category: 'Workflow logic', ticket: lostWf.name, ticket_url: lostWf.url,
-    problem: `${lostWf.enabled ? 'It is ON and ' : 'It '}moves tickets to "Lost Accounts" when the company's Status is ${active.map((v) => STATUS[v]).join(' or ')}. That is the wrong way round: any ticket newly linked to a ${active.map((v) => STATUS[v]).join('/')} company would be sent to Lost Accounts.`,
-    fix: `Change the trigger to company Status is Lost or Offboarding${lostWf.enabled ? ', or turn it off until then' : ''}.` });
-  else if (!st.length && lostWf.enrollment === 'MANUAL') addError({ severity: 'Workflow', category: 'Workflow set-up', ticket: lostWf.name, ticket_url: lostWf.url,
-    problem: 'It is manual enrollment, so a ticket only goes to Lost Accounts when someone enrolls it.',
-    fix: 'Trigger it from company Status changing to Lost (or Offboarding).' });
-  else if (st.length) {
-    const names = { Lost: 'Lost', Offboarding: 'Offboarding', 'On Hold': 'On Hold' };
-    const missing = ['Offboarding'].filter((v) => !st.includes(v));
-    const list = (lostWf.lists || [])[0];
-    addError({ severity: 'Workflow', category: 'Workflow logic', ticket: lostWf.name, ticket_url: lostWf.url,
-      problem: `It closes a ticket when ANY company on it has Status ${st.map((v) => names[v] || v).join(' or ')}${list ? ` (list "${list.name}")` : ''}. For a Facility Group, one company being lost would close the whole group's ticket, even while the others are still Live.${missing.length ? ` ${missing.join(' and ')} companies are not included, so their tickets stay open.` : ''}`,
-      fix: `Only close the ticket when none of its companies is Onboarding or Live (add "no associated company with Status Onboarding or Live" to the list)${missing.length ? `, and decide whether ${missing.join('/')} should count` : ''}.` });
-  }
+    problem: `It moves tickets to "Lost Accounts" when the company's Status is ${active.map((v) => STATUS[v]).join(' or ')}, which is the wrong way round.`,
+    fix: 'Change the trigger to company Status is Lost.' });
   if (lostWf.enabled === false) addError({ severity: 'Workflow', category: 'Workflow off', ticket: lostWf.name, ticket_url: lostWf.url,
     problem: 'This workflow is off, so tickets stay open when their companies are lost.', fix: 'Turn it on once it has been checked.' });
 }
@@ -358,8 +346,8 @@ for (const o of organizations.filter((x) => x.segment === 'Live' && x.days_since
   addError({ severity: 'Due soon', category: 'Stage change due', organization: o.organization,
     ticket: ticketById.get(tid)?.ticket_subject || tid, ticket_url: HS('0-5', tid),
     company: split(o.company_names).slice(0, 3).join(', ') + (split(o.company_names).length > 3 ? ', …' : ''), company_url: HS('0-2', split(o.company_ids)[0]),
-    problem: `Due to move to "${next[0]}" on ${day(next[1])}.${moveWf.enabled ? ' Move Live Stages is on, but only moves tickets enrolled in it.' : ' Move Live Stages is off, so nothing will move it.'}`,
-    fix: moveWf.enabled ? 'Check the ticket is enrolled in Move Live Stages, or move it by hand on that date.' : 'Turn Move Live Stages on, or move it by hand on that date.' });
+    problem: `Due to move to "${next[0]}" on ${day(next[1])}.${moveWf.enabled ? ' Move Live Stages should move it that day.' : ' Move Live Stages is off, so nothing will move it.'}`,
+    fix: moveWf.enabled ? 'Nothing to do now. If it has not moved by the day after, check its enrollment in Move Live Stages.' : 'Turn Move Live Stages on, or move it by hand on that date.' });
 }
 const SEV = { Error: 0, Workflow: 1, 'Due soon': 2 };
 errors.sort((a, b) => SEV[a.severity] - SEV[b.severity] || a.category.localeCompare(b.category) || a.organization.localeCompare(b.organization) || a.ticket.localeCompare(b.ticket));
@@ -375,7 +363,7 @@ write('contact_summary.json', [
   { key: 'noticket', label: 'No ticket to check', organizations: organizations.filter((o) => o.contact_result === 'NO_TICKET').length },
 ]);
 write('error_summary.json', ['Error', 'Workflow', 'Due soon'].map((sev) => ({ severity: sev, items: errors.filter((r) => r.severity === sev).length })));
-write('workflows.json', workflows.map(({ enrollment_criteria, lists, ...w }) => ({ ...w, status: w.enabled === true ? 'On' : w.enabled === false ? 'Off' : 'Unknown' })));
+write('workflows.json', workflows.map(({ enrollment_criteria, lists, contact_copy_types, ...w }) => ({ ...w, status: w.enabled === true ? 'On' : w.enabled === false ? 'Off' : 'Unknown' })));
 
 // Links for the detail tables
 write('organizations.json', organizations.map((o) => ({

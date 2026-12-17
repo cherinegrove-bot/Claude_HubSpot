@@ -403,18 +403,49 @@ async function main() {
   groupRows.sort((a, b) => a.group.localeCompare(b.group));
 
   // 5c. The workflows that run this process
+  // Does every path from the start reach the "link to group ticket" step only
+  // after a wait of at least a day? (null when the flow has no such step)
+  const LINK_ACTION = '0-63189541'; const DELAY_ACTION = '0-1';
+  const linkAfterWait = (f) => {
+    const A = new Map((f.actions || []).map((a) => [a.actionId, a]));
+    const nexts = (a) => [a.connection?.nextActionId, a.defaultBranch?.nextActionId,
+      ...(a.listBranches || []).map((b) => b.connection?.nextActionId), ...(a.staticBranches || []).map((b) => b.connection?.nextActionId)].filter(Boolean);
+    let found = false; let ok = true; const seen = new Set();
+    const walk = (id, waited) => {
+      const a = A.get(id); if (!a || seen.has(id + waited)) return; seen.add(id + waited);
+      if (a.actionTypeId === LINK_ACTION) { found = true; if (!waited) ok = false; }
+      const minutes = a.actionTypeId === DELAY_ACTION ? Number(a.fields?.delta || 0) * ({ MINUTES: 1, HOURS: 60, DAYS: 1440 }[a.fields?.time_unit] || 1) : 0;
+      nexts(a).forEach((n) => walk(n, waited || minutes >= 1440));
+    };
+    walk(f.startActionId, false);
+    return found ? ok : null;
+  };
+  // Company->contact association types the "create ticket" steps copy onto the ticket
+  const contactCopyTypes = (f) => [...new Set((f.actions || []).filter((a) => a.actionTypeId === '0-14')
+    .flatMap((a) => a.fields?.associations || [])
+    .filter((x) => x.value?.type === 'COPY_ASSOCIATION' && x.target?.associationTypeId === 16)
+    .map((x) => `${x.value.sourceSpec?.associationCategory}:${x.value.sourceSpec?.associationTypeId}`))];
   // Ticket stages a workflow's "set property" steps move tickets to
   const setStages = (f) => (f.actions || [])
     .filter((a) => a.fields?.property_name === 'hs_pipeline_stage')
     .map((a) => a.fields.value?.staticValue).filter(Boolean);
   // Days in each "go-live date is before N days ago" wait, in step order
+  // Days after go-live in each stage wait, in step order. Handles both
+  // "wait until go-live is before N days ago" (event wait) and "delay until
+  // N minutes after the account go-live date" (date delay).
+  const UNIT_MIN = { MINUTES: 1, HOURS: 60, DAYS: 1440 };
   const waitDays = (f) => (f.actions || [])
-    .filter((a) => a.fields?.event_filter_branches)
-    .sort((a, b) => Number(a.actionId) - Number(b.actionId))
-    .flatMap((a) => a.fields.event_filter_branches.flatMap((b) => b.filters || []))
-    .map((x) => x.operation?.timePoint?.offset?.days)
-    .filter((d) => typeof d === 'number')
-    .map((d) => Math.abs(d));
+    .slice().sort((a, b) => Number(a.actionId) - Number(b.actionId))
+    .flatMap((a) => {
+      if (a.fields?.event_filter_branches) {
+        return a.fields.event_filter_branches.flatMap((b) => b.filters || [])
+          .map((x) => x.operation?.timePoint?.offset?.days).filter((d) => typeof d === 'number').map((d) => Math.abs(d));
+      }
+      if (a.fields?.date?.propertyName === TICKET_GOLIVE_PROP && a.fields.delta !== undefined) {
+        return [Math.round(Number(a.fields.delta) * (UNIT_MIN[a.fields.time_unit] || 1) / 1440)];
+      }
+      return [];
+    });
   const WORKFLOW_IDS = ['1949527732', '1949531024', '1949530218'];
   const workflows = [];
   for (const id of WORKFLOW_IDS) {
@@ -429,7 +460,7 @@ async function main() {
           lists.push({ id: listId, name: l.list?.name || '', filter_branch: l.list?.filterBranch || null });
         } catch (e) { lists.push({ id: listId, name: '(could not read)', filter_branch: null }); }
       }
-      workflows.push({ id, name: f.name, enabled: f.isEnabled, updated_at: f.updatedAt, enrollment: f.enrollmentCriteria?.type || '', wait_days: waitDays(f), enrollment_criteria: f.enrollmentCriteria || null, lists, sets_stages: setStages(f), url: PORTAL_ID ? `https://app.hubspot.com/workflows/${PORTAL_ID}/platform/flow/${id}/edit` : '' });
+      workflows.push({ id, name: f.name, enabled: f.isEnabled, updated_at: f.updatedAt, enrollment: f.enrollmentCriteria?.type || '', wait_days: waitDays(f), enrollment_criteria: f.enrollmentCriteria || null, lists, sets_stages: setStages(f), link_after_wait: linkAfterWait(f), contact_copy_types: contactCopyTypes(f), url: PORTAL_ID ? `https://app.hubspot.com/workflows/${PORTAL_ID}/platform/flow/${id}/edit` : '' });
     } catch (e) {
       workflows.push({ id, name: '(could not read)', enabled: null, updated_at: '', enrollment: '', url: '' });
     }
