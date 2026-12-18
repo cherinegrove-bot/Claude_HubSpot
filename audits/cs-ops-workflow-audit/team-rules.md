@@ -148,6 +148,7 @@ These companies are left out of every audit: the facilities in scope, who should
 | Company ID | Name | Reason | Added |
 |---|---|---|---|
 | 44541671248 | demo Facility | demo facility | 2026-10-08 |
+| 51621288037 | demo facility (Site Link) | demo facility (Cherine, 2026-12-18) | 2026-12-18 |
 
 ## Switched-off workflow summaries
 
@@ -244,6 +245,12 @@ The scripts read this block. Keep it in step with the text above.
       "name": "demo Facility",
       "reason": "demo facility",
       "added": "2026-10-08"
+    },
+    {
+      "id": "51621288037",
+      "name": "demo facility (Site Link)",
+      "reason": "demo facility (Cherine, 2026-12-18)",
+      "added": "2026-12-18"
     }
   ],
   "scope_exempt_workflows": {
