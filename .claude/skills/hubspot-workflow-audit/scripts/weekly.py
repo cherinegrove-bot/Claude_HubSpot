@@ -75,6 +75,7 @@ def ticket_open(tid):
     return (STAGES.get((TICKETS.get(tid) or {}).get('properties', {}).get('hs_pipeline_stage')) or {}).get('metadata', {}).get('isClosed') != 'true'
 ACCT = W('account.json', {})
 QHIST = W('queue_history.json', {})
+RENAMED = W('title_history.json', {})      # workflow tasks a person renamed: {task id: {title (as created), renamed, by}}
 MOVERS = W('queue_movers.json', [])
 from zoneinfo import ZoneInfo
 TZ = ZoneInfo(ACCT.get('timeZone') or 'UTC')
@@ -122,12 +123,14 @@ def task_row(t):
     comps = [x['id'] for x in TASSOC.get(t['id'], {}).get('companies', [])]
     tix = [x['id'] for x in TASSOC.get(t['id'], {}).get('tickets', [])]
     flow = t.get('_flow')
-    return {'id': t['id'], 'title': (p.get('hs_task_subject') or '').strip(), 'flow': flow, 'source': p.get('hs_object_source_detail_1') or p.get('hs_object_source'),
+    rn = RENAMED.get(t['id']) or {}
+    return {'id': t['id'], 'title': (p.get('hs_task_subject') or '').strip(), 'made_as': (rn.get('title') or p.get('hs_task_subject') or '').strip(),
+            'renamed': rn or None, 'flow': flow, 'source': p.get('hs_object_source_detail_1') or p.get('hs_object_source'),
             'created': P(p['hs_createdate']), 'due': P(p.get('hs_timestamp')), 'sub': p.get('hs_task_is_sub_task') == 'true',
             'parent': p.get('hs_task_parent_task_id'), 'companies': comps, 'tickets': tix, 'owner': p.get('hubspot_owner_id'),
             'queues': [q for q in (p.get('hs_queue_membership_ids') or '').split(';') if q],
             'in_queue': bool(set((p.get('hs_queue_membership_ids') or '').split(';')) & QIDS),
-            'type': rules.task_type_of(TEAM, flow, p.get('hs_task_subject')) if flow in M else None, 'problems': []}
+            'type': rules.task_type_of(TEAM, flow, rn.get('title') or p.get('hs_task_subject')) if flow in M else None, 'problems': []}
 
 
 def task_known(r, kind):
@@ -137,7 +140,7 @@ def task_known(r, kind):
         return None
     for k in TEAM.get('known_issues', []):
         m = k.get('task_match')
-        if m and kind in m.get('kinds', []) and r.get('flow') == m.get('workflow') and rules.norm(r.get('title')) == rules.norm(m.get('title')) \
+        if m and kind in m.get('kinds', []) and r.get('flow') == m.get('workflow') and rules.norm(r.get('made_as') or r.get('title')) == rules.norm(m.get('title')) \
                 and (not m.get('owner') or str(r.get('owner')) == str(m['owner'])) \
                 and (not m.get('created_on_or_before') or local(r['created']).date().isoformat() <= m['created_on_or_before']):
             return k['id']
@@ -148,14 +151,14 @@ def resolve_alias(r):
     """A task made under an old workflow name that several current workflows used to share."""
     old = r['flow'][len('alias:'):]
     cands = [w for w in (TEAM.get('old_workflow_names') or {}).get(old, []) if w in M]
-    by_title = [w for w in cands if rules.task_type_of(TEAM, w, r['title'])] or cands
+    by_title = [w for w in cands if rules.task_type_of(TEAM, w, r['made_as'])] or cands
     pick = by_title[0] if by_title else None
     if len(by_title) > 1 and r['companies'] and r['companies'][0] in COMP:
         props = rules.props_at(COMP[r['companies'][0]], r['created'])
         fit = [w for w in by_title if rules.eval_branch(M[w]['cfg'].get('enrollmentCriteria', {}).get('listFilterBranch'), props, LISTS)]
         pick = (fit or by_title)[0]
     r['flow'], r['old_name'] = pick, old
-    r['type'] = rules.task_type_of(TEAM, pick, r['title']) if pick else None
+    r['type'] = rules.task_type_of(TEAM, pick, r['made_as']) if pick else None
     return r
 
 
@@ -385,7 +388,7 @@ def ticket_type_results(tt, first, last, rows):
                 problem(1, 'no_facility', f'Ticket "{e["subject"]}" ({tid}) entered {e["stage"]} on {fmt_dt(e["at"])} but is not associated with any company, so it has no facility.',
                         'VERIFIED (records)', 'Confirmed', name, None, None, wid, 'ticket has no company', group=f'no_facility:{name}')
                 continue
-            got_titles = {rules.norm(r['title']) for r in by_ticket.get(tid, [])}
+            got_titles = {rules.norm(r['made_as']) for r in by_ticket.get(tid, [])}      # the title the workflow gave it, even if renamed since
             have = set()
             for gt in got_titles:                       # each task counts for the longest configured title it starts with
                 m = max((x for x in e['titles'] if gt.startswith(x)), key=len, default=None)
@@ -394,7 +397,7 @@ def ticket_type_results(tt, first, last, rows):
             for rn in TEAM.get('renamed_task_titles') or []:   # a task created under its old title, before the rename (team-rules.md)
                 nw, od = rules.norm(rn.get('new')), rules.norm(rn.get('old'))
                 if rn.get('task_type') == name and nw in e['titles'] and nw not in have and local(e['at']).date().isoformat() <= rn.get('until', '9999') \
-                        and sum(rules.norm(r['title']) == od for r in by_ticket.get(tid, [])) >= int(rn.get('old_count', 1)):
+                        and sum(rules.norm(r['made_as']) == od for r in by_ticket.get(tid, [])) >= int(rn.get('old_count', 1)):
                     have.add(nw)
             lack = [x for x in e['titles'] if x not in have]
             gone = [x for x in lack if any(d.get('ticket') == tid and d.get('task_type') == name and any(rules.norm(y) == x for y in d.get('titles', []))
@@ -676,7 +679,7 @@ if CUTOFF:
     PRE_KNOWN_LINKS = collections.Counter()
     for p_ in list(PRE_PROBLEMS):              # a known issue before the start date too: one line, not one problem per task
         r_ = next((r for r in PRE_MAIN if r['id'] == p_.get('task_id')), None)
-        k_ = next((kid for x, kid in _kt.items() if r_ and re.search(x, rules.norm(r_['title']), re.I)), None) if p_['kind'] == 'link' else None
+        k_ = next((kid for x, kid in _kt.items() if r_ and re.search(x, rules.norm(r_['made_as']), re.I)), None) if p_['kind'] == 'link' else None
         if k_:
             PRE_KNOWN_LINKS[k_] += 1
             PRE_PROBLEMS.remove(p_)
@@ -711,7 +714,7 @@ TICKET_TYPES = {t['name'] for t in TYPES if t['workflows'] and all(is_ticket_wf(
 for r in MAIN:
     if r['type'] in TICKET_TYPES:      # a stage makes several tasks per ticket: a duplicate is the same task twice on the same ticket
         for tid in r['tickets']:
-            by_day[(r['type'], facility_of(tid) or (r['companies'] or [None])[0], local(r['created']).date(), tid, rules.norm(r['title']))].append(r)
+            by_day[(r['type'], facility_of(tid) or (r['companies'] or [None])[0], local(r['created']).date(), tid, rules.norm(r['made_as']))].append(r)
     elif r['type']:
         for cid in r['companies']:
             by_day[(r['type'], cid, local(r['created']).date())].append(r)
@@ -853,7 +856,7 @@ for e in TICKET_DAYS:
     if e['kind'] != 'stage' or e.get('status') == 'process':
         continue
     bad = [r for r in MAIN if e['ticket'] in r['tickets'] and r['type'] == e['type'] and r.get('link') not in (None, 'ok')
-           and not any(re.search(x, rules.norm(r['title']), re.I) for x in _known_titles) and not task_known(r, 'link')]
+           and not any(re.search(x, rules.norm(r['made_as']), re.I) for x in _known_titles) and not task_known(r, 'link')]
     fixed = [r for r in bad if r.get('fixed')]
     if fixed and len(fixed) == len(bad):
         e['status'] = 'fixed'
@@ -1022,7 +1025,7 @@ SUB_KNOWN = next((k['id'] for k in TEAM.get('known_issues', []) if k.get('subtas
 
 def link_known(p):
     """The team's known issue that covers a link problem by task title (known_issues[].link_titles), if any."""
-    t = rules.norm((ROW_BY_ID.get(p.get('task_id')) or {}).get('title'))
+    t = rules.norm((ROW_BY_ID.get(p.get('task_id')) or {}).get('made_as'))
     return next((k['id'] for k in TEAM.get('known_issues', []) if any(re.search(x, t, re.I) for x in k.get('link_titles', []))), None)
 wait_cos = {cid: wid for wid, w in WAIT.items() for cid in w.get('company_ids', [])}
 HANDLED_PS = []
@@ -1515,6 +1518,11 @@ if HANDLED:
     print('\n**Already dealt with** (not counted as problems)')
     for x in HANDLED.values():
         print(f'- {x["ticket_name"]} (ticket {x["ticket"]}): {x["findings"]} finding(s) ({", ".join(x["types"])}). {x["note"]}')
+_rn = [r for r in MAIN if r.get('renamed')]
+if _rn:
+    print('\n**Renamed by a person** (counted as the task the workflow created; not problems)')
+    for r in _rn:
+        print(f'- "{r["made_as"]}" is now "{r["title"]}" (task {r["id"]}, renamed {fmt_dt(P(r["renamed"]["renamed"]))}' + (f' by {USERS.get(str(r["renamed"].get("by")), r["renamed"].get("by"))}' if r['renamed'].get('by') else '') + ')')
 print('\n**Known issues** (reported once)')
 for k in known:
     print(f'- {k["id"]}: {k["text"]}' + (f' This week: {k["this_week"]}' if k.get('this_week') else ''))

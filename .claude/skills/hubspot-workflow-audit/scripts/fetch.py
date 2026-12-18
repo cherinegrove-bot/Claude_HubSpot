@@ -530,6 +530,15 @@ def fetch_weekly(a, flows):
                                    'queue': str((x['fields'].get('value') or {}).get('staticValue')), 'config': c})
         print(f'{len(outq)} task(s) outside the queue; {len(movers)} queue-setting action(s) in task workflows')
     save(a.work, 'queue_history.json', qhist)
+    # 5. the title each workflow task was created with: people sometimes rename a task, and the audit must still know which action made it
+    wft = [t['id'] for t in tasks if t.get('_flow') in M and t['properties'].get('hs_task_is_sub_task') != 'true']
+    orig = {}
+    for r in batch_read_history('tasks', wft, ['hs_task_subject'], ['hs_task_subject']) if wft else []:
+        h = sorted((r.get('propertiesWithHistory') or {}).get('hs_task_subject', []), key=lambda x: x['timestamp'])
+        if len(h) > 1:                                # renamed since it was created
+            orig[r['id']] = {'title': h[0]['value'], 'renamed': h[-1]['timestamp'], 'by': h[-1].get('updatedByUserId')}
+    save(a.work, 'title_history.json', orig)
+    print('workflow tasks renamed since they were created:', len(orig))
     save(a.work, 'queue_movers.json', movers)
     tix = sorted({x['id'] for v in assoc.values() for x in v.get('tickets', [])})
     save(a.work, 'tickets.json', batch_read('tickets', tix, ['subject', 'hs_pipeline', 'hs_pipeline_stage']) if tix else [])
